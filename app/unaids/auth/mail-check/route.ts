@@ -13,7 +13,10 @@ export async function POST(request: Request) {
     "Checking the live approval mail route. This is not a tracker approval.",
   );
   if (!result.ok) {
-    return Response.json({ ok: false, origin, activation: result.activation === true }, { status: result.status });
+    return Response.json(
+      { ok: false, origin, activation: result.activation === true, detail: result.detail },
+      { status: result.status },
+    );
   }
   return Response.json({ ok: true, origin });
 }

@@ -10,7 +10,9 @@ export function trackerMailOrigin(requestUrl: string): string {
   return LIVE_ORIGIN;
 }
 
-export type TrackerMailResult = { ok: true } | { ok: false; activation?: boolean; status: number };
+export type TrackerMailResult =
+  | { ok: true }
+  | { ok: false; activation?: boolean; status: number; detail: string };
 
 /** Sends tracker mail through the same inbox used by approval and feedback. */
 export async function sendTrackerMail(origin: string, subject: string, message: string): Promise<TrackerMailResult> {
@@ -33,8 +35,9 @@ export async function sendTrackerMail(origin: string, subject: string, message: 
       signal: AbortSignal.timeout(45000),
     });
   } catch (error) {
-    console.error("[tracker-mail] request failed", error);
-    return { ok: false, status: 502 };
+    const detail = error instanceof Error ? error.message : "Mail request failed";
+    console.error("[tracker-mail] request failed", detail);
+    return { ok: false, status: 502, detail };
   }
 
   const detail = (await sent.text()).slice(0, 500);
@@ -46,11 +49,11 @@ export async function sendTrackerMail(origin: string, subject: string, message: 
   }
   const reply = typeof payload?.message === "string" ? payload.message : "";
   if (/activation/i.test(reply)) {
-    return { ok: false, activation: true, status: 409 };
+    return { ok: false, activation: true, status: 409, detail: reply };
   }
   if (!sent.ok || !payload || (payload.success !== "true" && payload.success !== true)) {
     console.error("[tracker-mail] mail service", sent.status, detail);
-    return { ok: false, status: 502 };
+    return { ok: false, status: 502, detail: detail || `Mail service status ${sent.status}` };
   }
 
   return { ok: true };
