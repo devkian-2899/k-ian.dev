@@ -71,11 +71,48 @@ function TypeIcon({ type }: { type: TaskType }) {
       </svg>
     );
   }
+  if (type === "Report & Data Backup") {
+    return (
+      <svg className="unaids-task-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5.5 3.8h6.4L16 8v7.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M11.6 3.8V8H16M7.4 11h5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M14.2 15.2c2.6 0 4.6.7 4.6 1.55s-2 1.55-4.6 1.55-4.6-.7-4.6-1.55 2-1.55 4.6-1.55Z" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M9.6 16.75v2.5c0 .85 2 1.55 4.6 1.55s4.6-.7 4.6-1.55v-2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    );
+  }
   if (type === "Design") {
     return (
       <svg className="unaids-task-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 20.2 8.2 19 19.4 7.8a2.2 2.2 0 0 0-3.1-3.1L5.1 15.9 4 20.2Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
         <path d="m13.8 6.2 4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (type === "Data Administration") {
+    return (
+      <svg className="unaids-task-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 4c4.2 0 7.5 1.15 7.5 2.6S16.2 9.2 12 9.2 4.5 8.05 4.5 6.6 7.8 4 12 4Z" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M4.5 6.6v5.2c0 1.45 3.3 2.6 7.5 2.6s7.5-1.15 7.5-2.6V6.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M4.5 11.8v5.2c0 1.45 3.3 2.6 7.5 2.6s7.5-1.15 7.5-2.6v-5.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      </svg>
+    );
+  }
+  if (type === "Testing") {
+    return (
+      <svg className="unaids-task-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 3.5h6M10 3.5v5.2L5.8 16.2A3.2 3.2 0 0 0 8.6 21h6.8a3.2 3.2 0 0 0 2.8-4.8L14 8.7V3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M8.2 14.5h7.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (type === "Deploy") {
+    return (
+      <svg className="unaids-task-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 20.5V10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M7.5 14.2 12 9.2l4.5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M5 20.5h14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M7.2 6.2a5.2 5.2 0 0 1 9.6 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
     );
   }
@@ -169,7 +206,7 @@ function DayBody({ day, downloads }: { day: TrackerDay; downloads: boolean }) {
                 <TypeIcon type={task.type} />
                 {task.type}
               </span>
-              {task.status !== "not-started" ? (
+              {task.status !== "not-started" || task.download ? (
                 downloads ? (
                   <a className="unaids-download" href={task.resourceHref} download={task.resourceFileName}>
                     Download Resource
@@ -202,9 +239,38 @@ function DayBody({ day, downloads }: { day: TrackerDay; downloads: boolean }) {
   );
 }
 
-/** Side buttons show the date only, without the year or window note. */
-function sideDateLabel(label: string): string {
-  return label.replace(/\.\d{4}$/, "").replace(" (Client Testing Window)", "");
+/** Side buttons show the neighboring day and month, without the year. */
+function sideDateParts(label: string): { day: string; month: string } {
+  const cleaned = label.replace(/\.\d{4}$/, "").replace(" (Client Testing Window)", "");
+  const dot = cleaned.lastIndexOf(".");
+  if (dot === -1) return { day: cleaned, month: "" };
+  return { day: cleaned.slice(0, dot), month: cleaned.slice(dot + 1).toUpperCase() };
+}
+
+function SideControl({
+  label,
+  direction,
+  onClick,
+}: {
+  label: string;
+  direction: "previous" | "next";
+  onClick: () => void;
+}) {
+  const date = sideDateParts(label);
+  const dateBlock = (
+    <span className="unaids-peek-date">
+      <span className="unaids-peek-day">{date.day}</span>
+      <span className="unaids-peek-month">{date.month}</span>
+    </span>
+  );
+  return (
+    <div className={`unaids-peek-slot unaids-peek-slot--${direction}`}>
+      <button type="button" className="unaids-day unaids-day--peek" aria-label={`${direction} day ${label}`} onClick={onClick}>
+        {dateBlock}
+      </button>
+      <p className="unaids-peek-note">{dateBlock}</p>
+    </div>
+  );
 }
 
 function useCompactTracker(): boolean {
@@ -263,6 +329,8 @@ export function UnaidsTracker({ initialDate }: { initialDate?: string }) {
           <h1 className="unaids-title">UNAIDS Project Tracker</h1>
         </header>
 
+        <p className="unaids-swipe-hint">Swipe left or right to change.</p>
+
         <section
           className="unaids-viewport"
           aria-label="Task days"
@@ -287,16 +355,7 @@ export function UnaidsTracker({ initialDate }: { initialDate?: string }) {
           }}
         >
           <div className={rowClass}>
-            {previous ? (
-              <button
-                type="button"
-                className="unaids-day unaids-day--peek"
-                aria-label={`Previous day ${previous.label}`}
-                onClick={showPrevious}
-              >
-                <span className="unaids-peek-label">{sideDateLabel(previous.label)}</span>
-              </button>
-            ) : null}
+            {previous ? <SideControl label={previous.label} direction="previous" onClick={showPrevious} /> : null}
             {visible.map((day, index) => (
               <article
                 key={day.date}
@@ -308,16 +367,7 @@ export function UnaidsTracker({ initialDate }: { initialDate?: string }) {
                 <DayBody day={day} downloads />
               </article>
             ))}
-            {next ? (
-              <button
-                type="button"
-                className="unaids-day unaids-day--peek"
-                aria-label={`Next day ${next.label}`}
-                onClick={showNext}
-              >
-                <span className="unaids-peek-label">{sideDateLabel(next.label)}</span>
-              </button>
-            ) : null}
+            {next ? <SideControl label={next.label} direction="next" onClick={showNext} /> : null}
           </div>
         </section>
       </div>
