@@ -1,11 +1,13 @@
 import { TRACKER_CARDS } from "../painted-days";
 import { rememberApprovedCard } from "../approved-store";
-import { sendTrackerMail } from "../send-tracker-mail";
+import { sendTrackerMail, trackerMailOrigin } from "../send-tracker-mail";
 import { requestAuthorized, unauthorizedResponse } from "../session";
+
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   if (!requestAuthorized(request)) return unauthorizedResponse();
-  const origin = new URL(request.url).origin;
+  const origin = trackerMailOrigin(request.url);
   let label = "";
   try {
     const body = (await request.json()) as { label?: unknown };

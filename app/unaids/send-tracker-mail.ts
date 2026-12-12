@@ -1,4 +1,12 @@
 const TRACKER_INBOX = "ian.khant.k.work@gmail.com";
+const LIVE_ORIGIN = "https://www.k-ian.dev";
+
+/** FormSubmit activates one website at a time. Live traffic always uses the public site. */
+export function trackerMailOrigin(requestUrl: string): string {
+  const origin = new URL(requestUrl).origin;
+  if (origin === "https://k-ian.dev" || origin === LIVE_ORIGIN) return LIVE_ORIGIN;
+  return origin;
+}
 
 export type TrackerMailResult = { ok: true } | { ok: false; activation?: boolean; status: number };
 
@@ -20,7 +28,7 @@ export async function sendTrackerMail(origin: string, subject: string, message: 
         _captcha: "false",
         message,
       }),
-      signal: AbortSignal.timeout(110000),
+      signal: AbortSignal.timeout(45000),
     });
   } catch (error) {
     console.error("[tracker-mail] request failed", error);

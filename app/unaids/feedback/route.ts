@@ -1,10 +1,12 @@
 import { TRACKER_CARDS } from "../painted-days";
 import { rememberApprovedCard } from "../approved-store";
-import { sendTrackerMail } from "../send-tracker-mail";
+import { sendTrackerMail, trackerMailOrigin } from "../send-tracker-mail";
 import { requestAuthorized, unauthorizedResponse } from "../session";
 import { tasksOnDate } from "../tracker/tracker-data";
 
 const MAX_NOTE = 4000;
+
+export const maxDuration = 60;
 
 function feedbackMessage(titles: string[], notes: string[]): string {
   return titles
@@ -18,7 +20,7 @@ function feedbackMessage(titles: string[], notes: string[]): string {
 
 export async function POST(request: Request) {
   if (!requestAuthorized(request)) return unauthorizedResponse();
-  const origin = new URL(request.url).origin;
+  const origin = trackerMailOrigin(request.url);
   let label = "";
   let notes: unknown = null;
   try {
