@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { CLIENT_TASK_COLOR, TRACKER_CARDS, trackerCardBackground, trackerCardIndex, trackerWindowStart } from "../painted-days";
 import { finishedPercent, tasksOnDate, type TaskStatus, type TaskType, type UnaidsTask } from "./tracker-data";
 import "./tracker.css";
@@ -188,7 +188,7 @@ function DayBody({ day, downloads }: { day: TrackerDay; downloads: boolean }) {
         <ul className="unaids-tasks">
           {day.tasks.map((task) =>
             task.plain ? (
-              <li key={task.id} className="unaids-task unaids-task--plain">
+              <li key={task.id} className="unaids-task unaids-task--plain" style={{ "--unaids-status": STATUS_COLOR[task.status] } as CSSProperties}>
                 <h3 className="unaids-task-name">
                   {task.name.split("\n").map((line) => (
                     <span key={line}>{line}</span>
@@ -196,7 +196,7 @@ function DayBody({ day, downloads }: { day: TrackerDay; downloads: boolean }) {
                 </h3>
               </li>
             ) : (
-            <li key={task.id} className="unaids-task">
+            <li key={task.id} className="unaids-task" style={{ "--unaids-status": STATUS_COLOR[task.status] } as CSSProperties}>
               <h3 className="unaids-task-name">{task.name}</h3>
               <span className="unaids-task-status">
                 <span className="unaids-status-dot" style={{ backgroundColor: STATUS_COLOR[task.status] }} aria-hidden="true" />
@@ -206,15 +206,17 @@ function DayBody({ day, downloads }: { day: TrackerDay; downloads: boolean }) {
                 <TypeIcon type={task.type} />
                 {task.type}
               </span>
-              {task.status !== "not-started" || task.download ? (
+              {task.status === "finished" || task.download ? (
                 downloads ? (
-                  <a className="unaids-download" href={task.resourceHref} download={task.resourceFileName}>
-                    Download Resource
+                  <a className="unaids-download unaids-download--active" href={task.resourceHref} download={task.resourceFileName}>
+                    Resources
                   </a>
                 ) : (
-                  <span className="unaids-download">Download Resource</span>
+                  <span className="unaids-download unaids-download--active">Resources</span>
                 )
-              ) : null}
+              ) : (
+                <span className="unaids-download unaids-download--soon">Resource (Avail. Soon)</span>
+              )}
             </li>
             ),
           )}

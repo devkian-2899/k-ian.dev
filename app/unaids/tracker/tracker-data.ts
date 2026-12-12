@@ -61,7 +61,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-17",
     name: "Technical Analysis Report",
     type: "Report",
-    status: "not-started",
+    status: "wip",
     ...RESOURCE,
   },
   {
