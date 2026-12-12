@@ -36,16 +36,14 @@ export function UnaidsCalendar() {
 
   return (
     <main className="unaids-tracker">
+      <UnaidsLogout />
       <div className="unaids-frame">
         <header className="unaids-header">
           <span className="unaids-month-label unaids-month-label--lead">15 Dec 2026 – 31 Mar 2027</span>
           <h1 className="unaids-title"> UNAIDS Project Calendar </h1>
-          <div className="unaids-header-end">
-            <a className="unaids-back" href="/unaids/tracker">
-              Open Tracker
-            </a>
-            <UnaidsLogout />
-          </div>
+          <a className="unaids-back unaids-back--end" href="/unaids/tracker">
+            Open Tracker
+          </a>
         </header>
 
         <section className="unaids-overall" aria-label="Overall project">

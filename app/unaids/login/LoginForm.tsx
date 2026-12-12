@@ -82,7 +82,7 @@ export function LoginForm() {
   }
 
   return (
-    <main className="unaids-tracker">
+    <main className="unaids-tracker unaids-tracker--login">
       <div className="unaids-login">
         <form className="unaids-login-card" onSubmit={onSubmit}>
           <h1 className="unaids-login-title">UNAIDS Project</h1>

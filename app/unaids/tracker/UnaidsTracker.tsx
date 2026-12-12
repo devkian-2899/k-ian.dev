@@ -1079,13 +1079,13 @@ export function UnaidsTracker({ initialDate }: { initialDate?: string }) {
 
   return (
     <main className="unaids-tracker">
+      <UnaidsLogout />
       <div className="unaids-frame">
         <header className="unaids-header">
           <a className="unaids-back" href="/unaids/calendar">
             Back to Calendar
           </a>
           <h1 className="unaids-title">UNAIDS Project Tracker</h1>
-          <UnaidsLogout />
         </header>
 
         <div className="unaids-swipe-hint">
