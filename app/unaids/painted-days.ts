@@ -1,0 +1,178 @@
+export type PaintedDay = {
+  fill: string;
+  border?: string;
+  /** Tracker edge color when it should stay different from the calendar fill. */
+  trackerFill?: string;
+};
+
+/** Keys are `year-monthIndex-day`. Month index is 0–11. */
+export const PAINTED_DAYS: Record<string, PaintedDay> = {
+  "2026-11-15": { fill: "#545454" },
+  "2026-11-16": { fill: "#E31837" },
+  "2026-11-17": { fill: "#0070C0" },
+  "2026-11-20": { fill: "#0070C0" },
+  "2026-11-21": { fill: "#E31837" },
+  "2026-11-22": { fill: "#E31837" },
+  "2026-11-23": { fill: "#E31837" },
+  "2026-11-24": { fill: "#0070C0" },
+  "2026-11-25": { fill: "#545454" },
+  "2026-11-31": { fill: "#545454" },
+  "2027-0-1": { fill: "#0070C0" },
+  "2027-0-3": { fill: "#0070C0" },
+  "2027-0-4": { fill: "#E31837" },
+  "2027-0-5": { fill: "#E31837" },
+  "2027-0-6": { fill: "#E31837" },
+  "2027-0-10": { fill: "#0070C0" },
+  "2027-0-11": { fill: "#E31837" },
+  "2027-0-12": { fill: "#0070C0", border: "#E31837", trackerFill: "#0070C0" },
+  "2027-0-13": { fill: "#0070C0", border: "#E31837", trackerFill: "#0070C0" },
+  "2027-0-14": { fill: "#0070C0", border: "#E31837", trackerFill: "#0070C0" },
+  "2027-0-15": { fill: "#E31837" },
+};
+
+const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function pad(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+export function paintedDay(year: number, monthIndex: number, day: number): PaintedDay | undefined {
+  return PAINTED_DAYS[`${year}-${monthIndex}-${day}`];
+}
+
+export function paintedDayByIso(iso: string): PaintedDay | undefined {
+  const [year, month, day] = iso.split("-").map(Number);
+  if (!year || !month || !day) return undefined;
+  return paintedDay(year, month - 1, day);
+}
+
+function mixHex(hex: string, toward: string, amount: number): string {
+  const channels = (value: string) => {
+    const raw = value.replace("#", "");
+    return [0, 2, 4].map((start) => Number.parseInt(raw.slice(start, start + 2), 16));
+  };
+  const [red, green, blue] = channels(hex);
+  const [towardRed, towardGreen, towardBlue] = channels(toward);
+  const mix = (from: number, to: number) => Math.round(from + (to - from) * amount);
+  const part = (value: number) => value.toString(16).padStart(2, "0");
+  return `#${part(mix(red, towardRed))}${part(mix(green, towardGreen))}${part(mix(blue, towardBlue))}`;
+}
+
+/** Fill, then border, in calendar order. Repeated neighbors are kept once. */
+function cardPaintColors(dates: string[]): string[] {
+  const colors: string[] = [];
+  for (const date of dates) {
+    const paint = paintedDayByIso(date);
+    if (!paint) continue;
+    const color = paint.trackerFill ?? paint.fill;
+    if (color && colors[colors.length - 1] !== color) colors.push(color);
+  }
+  return colors;
+}
+
+/** Client-action red used when a tracker card is fully finished. */
+export const CLIENT_TASK_COLOR = "#E31837";
+
+/** Pale calendar color along the top edge. An optional bottom color fades in at the foot. */
+export function trackerCardBackground(dates: string[], color?: string, bottom?: string): string {
+  const colors = color
+    ? [mixHex(color, "#ffffff", 0.68)]
+    : cardPaintColors(dates).map((entry) => mixHex(entry, "#ffffff", 0.68));
+  const top = colors[0] ?? "#e7f1fa";
+  if (!bottom) {
+    return `linear-gradient(180deg, ${top} 0%, #ffffff 20%, #ffffff 100%)`;
+  }
+  const foot = mixHex(bottom, "#ffffff", 0.42);
+  return `linear-gradient(180deg, ${top} 0%, #ffffff 22%, #ffffff 74%, ${foot} 100%)`;
+}
+
+export function paintedIsoDate(year: number, monthIndex: number, day: number): string {
+  return `${year}-${pad(monthIndex + 1)}-${pad(day)}`;
+}
+
+export function paintedTrackerDates(): { date: string; label: string }[] {
+  return Object.keys(PAINTED_DAYS)
+    .map((key) => {
+      const [year, monthIndex, day] = key.split("-").map(Number);
+      return {
+        date: paintedIsoDate(year, monthIndex, day),
+        label: `${day}.${MONTH_SHORT[monthIndex]}.${year}`,
+        sort: year * 10000 + (monthIndex + 1) * 100 + day,
+      };
+    })
+    .sort((left, right) => left.sort - right.sort)
+    .map(({ date, label }) => ({ date, label }));
+}
+
+export type TrackerCardSpec = {
+  id: string;
+  label: string;
+  /** Calendar dates that open this card. The first 25 Dec card is the one Dec 25 opens. */
+  opensFrom: string[];
+  taskDates: string[];
+  /** Dates whose calendar colors paint the card. Defaults to `taskDates`. */
+  paintDates?: string[];
+  /** Replaces the percent bar when the client must act before the project can continue. */
+  notice?: string;
+  /** Color that fades in along the bottom of the tracker card. */
+  gradientBottom?: string;
+};
+
+export const TRACKER_CARDS: TrackerCardSpec[] = [
+  { id: "2026-12-15", label: "15.Dec.2026", opensFrom: ["2026-12-15"], taskDates: ["2026-12-15"] },
+  {
+    id: "2026-12-16",
+    label: "16.Dec.2026",
+    opensFrom: ["2026-12-16"],
+    taskDates: ["2026-12-16"],
+    notice: "Attention : Client needs to finish the following tasks to continue the project",
+  },
+  { id: "2026-12-17", label: "17.Dec.2026", opensFrom: ["2026-12-17"], taskDates: ["2026-12-17"] },
+  { id: "2026-12-20", label: "20.Dec.2026", opensFrom: ["2026-12-20"], taskDates: ["2026-12-20"] },
+  {
+    id: "2026-12-21-23",
+    label: "21-23.Dec.2026",
+    opensFrom: ["2026-12-21", "2026-12-22", "2026-12-23"],
+    taskDates: ["2026-12-23"],
+    paintDates: ["2026-12-21"],
+    notice: "Attention : Client needs to finish the following tasks to continue the project",
+  },
+  { id: "2026-12-24", label: "24.Dec.2026", opensFrom: ["2026-12-24"], taskDates: ["2026-12-24"] },
+  { id: "2026-12-25", label: "25.Dec.2026", opensFrom: ["2026-12-25"], taskDates: ["2026-12-25"] },
+  { id: "2026-12-31", label: "31.Dec.2026", opensFrom: ["2026-12-31"], taskDates: ["2026-12-31"] },
+  { id: "2027-01-01", label: "1.Jan.2027", opensFrom: ["2027-01-01"], taskDates: ["2027-01-01"] },
+  { id: "2027-01-03", label: "3.Jan.2027", opensFrom: ["2027-01-03"], taskDates: ["2027-01-03"] },
+  {
+    id: "2027-01-04-06",
+    label: "4-6.Jan (Client Testing Window)",
+    opensFrom: ["2027-01-04", "2027-01-05", "2027-01-06"],
+    taskDates: ["2027-01-04", "2027-01-05", "2027-01-06"],
+  },
+  { id: "2027-01-10", label: "10.Jan.2027", opensFrom: ["2027-01-10"], taskDates: ["2027-01-10"] },
+  {
+    id: "2027-01-11-15",
+    label: "11-15.Jan (Client Testing Window)",
+    opensFrom: ["2027-01-11"],
+    taskDates: ["2027-01-11", "2027-01-12", "2027-01-13", "2027-01-14", "2027-01-15"],
+    paintDates: ["2027-01-11"],
+  },
+  { id: "2027-01-12", label: "12.Jan.2027", opensFrom: ["2027-01-12"], taskDates: ["2027-01-12"] },
+  { id: "2027-01-13", label: "13.Jan.2027", opensFrom: ["2027-01-13"], taskDates: ["2027-01-13"] },
+  { id: "2027-01-14", label: "14.Jan.2027", opensFrom: ["2027-01-14"], taskDates: ["2027-01-14"] },
+  { id: "2027-01-15", label: "15.Jan.2027", opensFrom: ["2027-01-15"], taskDates: ["2027-01-15"] },
+];
+
+export function trackerCardIndex(date?: string): number {
+  if (!date) return 0;
+  const index = TRACKER_CARDS.findIndex((card) => card.opensFrom.includes(date));
+  return index >= 0 ? index : 0;
+}
+
+/** Puts `focusIndex` in the middle of the clear cards when a neighbor exists on both sides. */
+export function trackerWindowStart(dayCount: number, focusIndex: number, visibleCount = 3): number {
+  const focus = focusIndex >= 0 ? focusIndex : 0;
+  const count = Math.max(1, visibleCount);
+  const maxStart = Math.max(0, dayCount - count);
+  const offset = Math.floor((count - 1) / 2);
+  return Math.max(0, Math.min(focus - offset, maxStart));
+}
