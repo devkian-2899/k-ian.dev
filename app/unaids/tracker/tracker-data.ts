@@ -22,6 +22,10 @@ export type UnaidsTask = {
   points?: string[];
   /** Full-width control that opens a new Microsoft Teams meeting on the user's device. */
   meet?: boolean;
+  /** Tracker card that turns this approval task green once the client approves it. */
+  approves?: string;
+  /** Set while rendering when `approves` is an approved tracker. */
+  granted?: boolean;
 };
 
 const RESOURCE = {
@@ -63,6 +67,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     status: "not-started",
     plain: true,
     mark: "tick",
+    approves: "2026-12-15",
     ...RESOURCE,
   },
   {
@@ -156,6 +161,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     status: "not-started",
     plain: true,
     mark: "tick",
+    approves: "2026-12-17",
     ...RESOURCE,
   },
   {
@@ -166,6 +172,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     status: "not-started",
     plain: true,
     mark: "tick",
+    approves: "2026-12-20",
     points: ["Content Model Sheet", "Wireframe"],
     ...RESOURCE,
   },

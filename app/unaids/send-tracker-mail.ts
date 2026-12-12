@@ -1,13 +1,13 @@
 const TRACKER_INBOX = "ian.khant.k.work@gmail.com";
 
-/** FormSubmit has confirmed this website. The public host is rejected until that same form is used. */
-const CONFIRMED_ORIGIN = "http://localhost:3000";
+/** FormSubmit has confirmed the public site. Local development keeps its own confirmed origin. */
+const LIVE_ORIGIN = "https://www.k-ian.dev";
 
-/** FormSubmit activates one website at a time. Live traffic reuses the confirmed form. */
+/** Live approval and feedback mail use the activated public site. */
 export function trackerMailOrigin(requestUrl: string): string {
   const origin = new URL(requestUrl).origin;
   if (origin.startsWith("http://localhost") || origin.startsWith("http://127.0.0.1")) return origin;
-  return CONFIRMED_ORIGIN;
+  return LIVE_ORIGIN;
 }
 
 export type TrackerMailResult = { ok: true } | { ok: false; activation?: boolean; status: number };

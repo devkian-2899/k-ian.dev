@@ -21,7 +21,13 @@ type TrackerDay = {
 function paintedDays(extraApproved: readonly string[]): TrackerDay[] {
   const extra = new Set(extraApproved);
   return TRACKER_CARDS.map((card) => {
-    const tasks = card.taskDates.flatMap((date) => tasksOnDate(date));
+    const tasks = card.taskDates.flatMap((date) => tasksOnDate(date)).map((task) => ({
+      ...task,
+      granted: Boolean(
+        task.approves &&
+          (extra.has(task.approves) || TRACKER_CARDS.some((item) => item.id === task.approves && item.approved === true)),
+      ),
+    }));
     const complete = tasks.length > 0 && tasks.every((task) => task.status === "finished");
     const approved = card.approved === true || extra.has(card.id);
     const raw = finishedPercent(tasks);
@@ -872,31 +878,40 @@ function DayBody({
   onOpenPhoto: (resource: OpenPdf) => void;
   onOpenFeedback: (day: TrackerDay) => void;
 }) {
+  const action = day.notice
+    ? day.notice
+    : day.complete && !day.approved
+      ? "Client Approval Needed"
+      : null;
+
   return (
     <>
-      <h2 className="unaids-day-title">{day.label}</h2>
-      {day.notice ? (
-        <p className="unaids-attention">
-          <WarningIcon className="unaids-attention-icon" />
-          <span>{day.notice}</span>
-        </p>
-      ) : (
-      <div className="unaids-progress">
-        <span className="unaids-progress-value">{day.percent}%</span>
-        <div
-          className="unaids-progress-track"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={day.percent}
-          aria-label={`${day.label} tasks finished`}
-        >
-          <div
-            className="unaids-progress-fill"
-            style={{ width: `${day.percent}%`, backgroundColor: progressColor(day.percent) }}
-          />
-        </div>
+      <div className="unaids-day-head">
+        <DateChip label={day.label} />
+        {action ? (
+          <p className={day.notice ? "unaids-attention" : "unaids-need-approval"}>
+            <WarningIcon className={day.notice ? "unaids-attention-icon" : "unaids-note-icon"} />
+            <span>{action}</span>
+          </p>
+        ) : null}
       </div>
+      {day.notice ? null : (
+      <div className="unaids-progress">
+          <span className="unaids-progress-value">{day.percent}%</span>
+          <div
+            className="unaids-progress-track"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={day.percent}
+            aria-label={`${day.label} tasks finished`}
+          >
+            <div
+              className="unaids-progress-fill"
+              style={{ width: `${day.percent}%`, backgroundColor: progressColor(day.percent) }}
+            />
+          </div>
+        </div>
       )}
       {day.tasks.length === 0 ? (
         <p className="unaids-empty">No tasks on this day.</p>
@@ -904,7 +919,11 @@ function DayBody({
         <ul className="unaids-tasks">
           {day.tasks.map((task, index) =>
             task.plain ? (
-              <li key={task.id} className="unaids-task unaids-task--plain" style={{ "--unaids-status": STATUS_COLOR[task.status] } as CSSProperties}>
+              <li
+                key={task.id}
+                className={task.granted ? "unaids-task unaids-task--plain unaids-task--granted" : "unaids-task unaids-task--plain"}
+                style={{ "--unaids-status": task.granted ? APPROVED_FILL : STATUS_COLOR[task.status] } as CSSProperties}
+              >
                 <h3 className={task.mark ? "unaids-task-name unaids-task-name--mark" : "unaids-task-name"}>
                   {task.mark ? <TaskMark mark={task.mark} /> : null}
                   <span className="unaids-task-name-lines">
@@ -966,15 +985,22 @@ function DayBody({
               <InfoIcon className="unaids-note-icon" />
               <span>Contact developer for furthur changes.</span>
             </p>
-          ) : (
-            <p className="unaids-need-approval">
-              <WarningIcon className="unaids-note-icon" />
-              <span>Client Approval Needed</span>
-            </p>
-          )}
+          ) : null}
         </div>
       ) : null}
     </>
+  );
+}
+
+/** Month over the day, with no year. Upper cell is DEC, JAN, FEB, or MAR. */
+function DateChip({ label }: { label: string }) {
+  const date = sideDateParts(label);
+  const wide = date.day.length > 2;
+  return (
+    <h2 className={wide ? "unaids-date-chip unaids-date-chip--wide" : "unaids-date-chip"}>
+      <span className="unaids-date-chip-month">{date.month}</span>
+      <span className="unaids-date-chip-day">{date.day}</span>
+    </h2>
   );
 }
 

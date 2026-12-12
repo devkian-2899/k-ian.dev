@@ -20,8 +20,10 @@ export function UnaidsLogout() {
   }
 
   return (
-    <button type="button" className="unaids-logout" onClick={logout} disabled={pending}>
-      Logout
-    </button>
+    <div className="unaids-logout-bar">
+      <button type="button" className="unaids-logout" onClick={logout} disabled={pending}>
+        Logout
+      </button>
+    </div>
   );
 }
