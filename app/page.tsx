@@ -425,12 +425,6 @@ export default function Home() {
           </table>
         </section>
 
-        <p className="cv-skills-explore mt-3">
-          <a className="cv-link" href="/skills">
-            Explore my skills here!
-          </a>
-        </p>
-
         {/* Each job: role + date row, employer italic, description paragraph */}
         <section id="experiences" className="cv-section-block cv-section-highlight-target scroll-mt-4">
           <h2 className="cv-section-title">Experiences</h2>

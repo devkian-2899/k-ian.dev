@@ -14,6 +14,14 @@ export type UnaidsTask = {
   download?: boolean;
   /** Title and one action only. Status and type stay in the data and are not shown. */
   plain?: boolean;
+  /** Mark shown beside a plain task title. */
+  mark?: "tick" | "drive";
+  /** Yellow upload control beside a plain task title. */
+  upload?: boolean;
+  /** Warning-sign lines shown under a plain task title. */
+  points?: string[];
+  /** Full-width control that opens a new Microsoft Teams meeting on the user's device. */
+  meet?: boolean;
 };
 
 const RESOURCE = {
@@ -48,12 +56,24 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     ...RESOURCE,
   },
   {
-    id: "2026-12-16-a",
+    id: "2026-12-16-b",
     date: "2026-12-16",
-    name: "Deliver Old Source Code And Technical Data",
-    type: "Coding",
+    name: "Approval for 15.Dec Track",
+    type: "Document",
     status: "not-started",
     plain: true,
+    mark: "tick",
+    ...RESOURCE,
+  },
+  {
+    id: "2026-12-16-a",
+    date: "2026-12-16",
+    name: "Share all the previous resources here.",
+    type: "Document",
+    status: "not-started",
+    plain: true,
+    mark: "drive",
+    upload: true,
     ...RESOURCE,
   },
   {
@@ -61,7 +81,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-17",
     name: "Technical Analysis Report",
     type: "Report",
-    status: "wip",
+    status: "finished",
     ...RESOURCE,
   },
   {
@@ -69,7 +89,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-17",
     name: "Software Requirements Specification (SRS)",
     type: "Report",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {
@@ -77,7 +97,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-17",
     name: "Feasibility & Risk Assessment",
     type: "Report",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {
@@ -85,7 +105,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-17",
     name: "System Architecture Design",
     type: "Design",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {
@@ -93,7 +113,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-20",
     name: "Content Model Sheet",
     type: "Report",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {
@@ -101,7 +121,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-20",
     name: "Wireframe",
     type: "Design",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {
@@ -109,7 +129,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-20",
     name: "Sitemap",
     type: "Design",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {
@@ -117,7 +137,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-20",
     name: "Userflow Diagram",
     type: "Design",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {
@@ -125,34 +145,38 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-20",
     name: "Information Architecture",
     type: "Design",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {
     id: "2026-12-23-a",
     date: "2026-12-23",
-    name: "Need Validation & Approval Of Content Model Sheet",
-    type: "Design",
+    name: "Approval for 17.Dec Track",
+    type: "Document",
     status: "not-started",
     plain: true,
+    mark: "tick",
     ...RESOURCE,
   },
   {
     id: "2026-12-23-b",
     date: "2026-12-23",
-    name: "Need Validation & Approval Of Wireframe (UI)",
-    type: "Design",
+    name: "Approval for 20.Dec Track",
+    type: "Document",
     status: "not-started",
     plain: true,
+    mark: "tick",
+    points: ["Content Model Sheet", "Wireframe"],
     ...RESOURCE,
   },
   {
     id: "2026-12-23-c",
     date: "2026-12-23",
-    name: "If Possible Need Client-Developer Meeting",
+    name: "Client-Developer Meeting (Optional)",
     type: "Document",
     status: "not-started",
     plain: true,
+    meet: true,
     ...RESOURCE,
   },
   {
@@ -160,7 +184,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-24",
     name: "Entity-Relationship Diagram (ERD)",
     type: "Design",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {
@@ -168,7 +192,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-24",
     name: "Database Design Document (DDD)",
     type: "Report",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {
@@ -176,7 +200,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-24",
     name: "Class Diagram",
     type: "Design",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {
@@ -184,7 +208,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-24",
     name: "Object-Oriented Design Document (OODD)",
     type: "Report",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {
@@ -192,7 +216,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-24",
     name: "API Specification Report",
     type: "Report",
-    status: "not-started",
+    status: "finished",
     ...RESOURCE,
   },
   {

@@ -254,12 +254,6 @@ body {
   margin: 0;
 }
 
-.cv-skills-explore {
-  margin-bottom: 0.25rem;
-  text-align: left;
-  line-height: 1.4;
-}
-
 html:has(.skills-page-shell),
 html:has(.skills-page-shell) body {
   height: 100%;

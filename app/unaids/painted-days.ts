@@ -70,7 +70,7 @@ function cardPaintColors(dates: string[]): string[] {
   return colors;
 }
 
-/** Client-action red used when a tracker card is fully finished. */
+/** Client-action red. */
 export const CLIENT_TASK_COLOR = "#E31837";
 
 /** Pale calendar color along the top edge. An optional bottom color fades in at the foot. */
@@ -116,7 +116,73 @@ export type TrackerCardSpec = {
   notice?: string;
   /** Color that fades in along the bottom of the tracker card. */
   gradientBottom?: string;
+  /** Client has approved this finished tracker. Until then a finished card stays at 99%. */
+  approved?: boolean;
 };
+
+export const APPROVED_STORAGE = "unaids-approved-cards";
+export const APPROVED_FILL = "#16A34A";
+
+export function readApprovedIds(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(APPROVED_STORAGE);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Calendar dates that open an approved tracker, including cards approved in the data. */
+export function approvedCalendarDates(extraApproved: readonly string[]): Set<string> {
+  const extra = new Set(extraApproved);
+  const dates = new Set<string>();
+  for (const card of TRACKER_CARDS) {
+    if (card.approved === true || extra.has(card.id)) {
+      for (const date of card.opensFrom) dates.add(date);
+    }
+  }
+  return dates;
+}
+
+/** Called when the approval email succeeds. Saves the card in this browser and returns its calendar dates. */
+export function saveApprovedCard(id: string): string[] {
+  const current = readApprovedIds();
+  if (!current.includes(id)) {
+    window.localStorage.setItem(APPROVED_STORAGE, JSON.stringify([...current, id]));
+  }
+  return TRACKER_CARDS.find((card) => card.id === id)?.opensFrom ?? [];
+}
+
+/** Backend list is the source of truth for the calendar and the tracker. */
+export async function loadApprovedCards(): Promise<string[]> {
+  try {
+    const response = await fetch("/unaids/approved", { cache: "no-store" });
+    if (!response.ok) return [];
+    const body = (await response.json()) as { ids?: unknown };
+    const allowed = new Set(TRACKER_CARDS.map((card) => card.id));
+    const ids = Array.isArray(body.ids)
+      ? body.ids.filter((id): id is string => typeof id === "string" && allowed.has(id))
+      : [];
+    window.localStorage.setItem(APPROVED_STORAGE, JSON.stringify(ids));
+    return ids;
+  } catch {
+    return [];
+  }
+}
+
+/** Approved dates use the completed green. Other dates keep their calendar color. */
+export function calendarDayPaint(
+  year: number,
+  monthIndex: number,
+  day: number,
+  approvedDates: ReadonlySet<string>,
+): PaintedDay | undefined {
+  const paint = paintedDay(year, monthIndex, day);
+  if (!approvedDates.has(paintedIsoDate(year, monthIndex, day))) return paint;
+  return paint ? { ...paint, fill: APPROVED_FILL, border: paint.border ? APPROVED_FILL : undefined } : { fill: APPROVED_FILL };
+}
 
 export const TRACKER_CARDS: TrackerCardSpec[] = [
   { id: "2026-12-15", label: "15.Dec.2026", opensFrom: ["2026-12-15"], taskDates: ["2026-12-15"] },
@@ -125,7 +191,7 @@ export const TRACKER_CARDS: TrackerCardSpec[] = [
     label: "16.Dec.2026",
     opensFrom: ["2026-12-16"],
     taskDates: ["2026-12-16"],
-    notice: "Attention : Client needs to finish the following tasks to continue the project",
+    notice: "Client Action Needed",
   },
   { id: "2026-12-17", label: "17.Dec.2026", opensFrom: ["2026-12-17"], taskDates: ["2026-12-17"] },
   { id: "2026-12-20", label: "20.Dec.2026", opensFrom: ["2026-12-20"], taskDates: ["2026-12-20"] },
@@ -135,7 +201,7 @@ export const TRACKER_CARDS: TrackerCardSpec[] = [
     opensFrom: ["2026-12-21", "2026-12-22", "2026-12-23"],
     taskDates: ["2026-12-23"],
     paintDates: ["2026-12-21"],
-    notice: "Attention : Client needs to finish the following tasks to continue the project",
+    notice: "Client Action Needed",
   },
   { id: "2026-12-24", label: "24.Dec.2026", opensFrom: ["2026-12-24"], taskDates: ["2026-12-24"] },
   { id: "2026-12-25", label: "25.Dec.2026", opensFrom: ["2026-12-25"], taskDates: ["2026-12-25"] },
