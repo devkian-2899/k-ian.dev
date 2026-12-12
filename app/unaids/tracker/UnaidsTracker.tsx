@@ -329,7 +329,25 @@ export function UnaidsTracker({ initialDate }: { initialDate?: string }) {
           <h1 className="unaids-title">UNAIDS Project Tracker</h1>
         </header>
 
-        <p className="unaids-swipe-hint">Swipe left or right to change.</p>
+        <div className="unaids-swipe-hint">
+          <span className="unaids-swipe-side">
+            {previous ? (
+              <span className="unaids-peek-date">
+                <span className="unaids-peek-day">{sideDateParts(previous.label).day}</span>
+                <span className="unaids-peek-month">{sideDateParts(previous.label).month}</span>
+              </span>
+            ) : null}
+          </span>
+          <span className="unaids-swipe-text">Swipe left or right to change.</span>
+          <span className="unaids-swipe-side">
+            {next ? (
+              <span className="unaids-peek-date">
+                <span className="unaids-peek-day">{sideDateParts(next.label).day}</span>
+                <span className="unaids-peek-month">{sideDateParts(next.label).month}</span>
+              </span>
+            ) : null}
+          </span>
+        </div>
 
         <section
           className="unaids-viewport"
