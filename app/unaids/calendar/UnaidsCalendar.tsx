@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { approvedCalendarDates, calendarDayPaint, loadApprovedCards, paintedIsoDate, TRACKER_CARDS } from "../painted-days";
+import { approvedCalendarDates, calendarDayPaint, latestFinishedOrApprovedDate, loadApprovedCards, paintedIsoDate, submissionOverallPercent } from "../painted-days";
 import { UnaidsLogout } from "../LogoutButton";
-import { overallProjectPercent } from "../tracker/tracker-data";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -22,7 +21,8 @@ function mondayIndex(year: number, monthIndex: number, day: number): number {
 export function UnaidsCalendar() {
   const [approvedIds, setApprovedIds] = useState<string[]>([]);
   const approvedDates = useMemo(() => approvedCalendarDates(approvedIds), [approvedIds]);
-  const overall = overallProjectPercent(TRACKER_CARDS.flatMap((card) => card.taskDates));
+  const overall = useMemo(() => submissionOverallPercent(approvedIds), [approvedIds]);
+  const trackerDate = useMemo(() => latestFinishedOrApprovedDate(approvedIds), [approvedIds]);
 
   useEffect(() => {
     let active = true;
@@ -40,8 +40,8 @@ export function UnaidsCalendar() {
       <div className="unaids-frame">
         <header className="unaids-header">
           <span className="unaids-month-label unaids-month-label--lead">15 Dec 2026 – 31 Mar 2027</span>
-          <h1 className="unaids-title"> UNAIDS Project Calendar </h1>
-          <a className="unaids-back unaids-back--end" href="/unaids/tracker">
+          <h1 className="unaids-title">Project Calendar</h1>
+          <a className="unaids-back unaids-back--end" href={`/unaids/tracker?date=${trackerDate}`}>
             Open Tracker
           </a>
         </header>

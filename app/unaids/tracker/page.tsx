@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { UnaidsTracker } from "./UnaidsTracker";
 
 export const metadata: Metadata = {
-  title: "UNAIDS Project Tracker",
+  title: "UNAIDS Web Project Tracker",
 };
 
 async function TrackerFromSearch({

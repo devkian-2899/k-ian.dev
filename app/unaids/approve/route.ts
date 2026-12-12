@@ -1,13 +1,10 @@
 import { TRACKER_CARDS } from "../painted-days";
 import { rememberApprovedCard } from "../approved-store";
-import { sendTrackerMail, trackerMailOrigin } from "../send-tracker-mail";
 import { requestAuthorized, unauthorizedResponse } from "../session";
 
-export const maxDuration = 60;
-
+/** The browser sends the approval email. This route only stores that the client approved the card. */
 export async function POST(request: Request) {
   if (!requestAuthorized(request)) return unauthorizedResponse();
-  const origin = trackerMailOrigin(request.url);
   let label = "";
   try {
     const body = (await request.json()) as { label?: unknown };
@@ -19,11 +16,6 @@ export async function POST(request: Request) {
   const card = TRACKER_CARDS.find((item) => item.label === label);
   if (!card) return Response.json({ ok: false }, { status: 400 });
 
-  const sentence = `"${label}" is approved by client.`;
-  const result = await sendTrackerMail(origin, sentence, sentence);
-  if (!result.ok) {
-    return Response.json({ ok: false, activation: result.activation === true }, { status: result.status });
-  }
   rememberApprovedCard(card.id);
   return Response.json({ ok: true, id: card.id });
 }

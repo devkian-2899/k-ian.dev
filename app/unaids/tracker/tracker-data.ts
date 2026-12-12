@@ -481,8 +481,9 @@ export function finishedPercent(tasks: UnaidsTask[]): number {
   return Math.round((done / tasks.length) * 100);
 }
 
-/** Finished share across these dates. A date that appears twice is counted once. */
-export function overallProjectPercent(dates: string[]): number {
-  const unique = [...new Set(dates)];
-  return finishedPercent(unique.flatMap((date) => tasksOnDate(date)));
+/** The percent drawn on a tracker card. A finished card stays at 99 until the client approves it. */
+export function shownTrackerPercent(tasks: UnaidsTask[], approved: boolean): number {
+  const complete = tasks.length > 0 && tasks.every((task) => task.status === "finished");
+  if (!complete) return finishedPercent(tasks);
+  return approved ? 100 : 99;
 }

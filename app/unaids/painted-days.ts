@@ -1,3 +1,5 @@
+import { shownTrackerPercent, tasksOnDate } from "./tracker/tracker-data";
+
 export type PaintedDay = {
   fill: string;
   border?: string;
@@ -232,6 +234,50 @@ export function trackerCardIndex(date?: string): number {
   if (!date) return 0;
   const index = TRACKER_CARDS.findIndex((card) => card.opensFrom.includes(date));
   return index >= 0 ? index : 0;
+}
+
+/** Date that opens the newest card with finished tasks, or that the client has approved or finished. */
+export function latestFinishedOrApprovedDate(approvedIds: readonly string[]): string {
+  const approved = new Set(approvedIds);
+  let date = TRACKER_CARDS[0]?.opensFrom[0] ?? "";
+  for (const card of TRACKER_CARDS) {
+    const tasks = card.taskDates.flatMap((day) => tasksOnDate(day));
+    const tasksFinished = tasks.length > 0 && tasks.every((task) => task.status === "finished");
+    const marked = card.approved === true || approved.has(card.id);
+    if (!tasksFinished && !marked) continue;
+    date = card.opensFrom[0] ?? date;
+  }
+  return date;
+}
+
+const SUBMISSION_COLORS = new Set(["#545454", "#0070C0"]);
+const CLIENT_CARD_COLOR = "#E31837";
+
+function cardSubmissionColor(card: TrackerCardSpec): string | undefined {
+  const dates = card.paintDates ?? card.taskDates;
+  for (const date of dates) {
+    const paint = paintedDayByIso(date);
+    if (!paint) continue;
+    return (paint.trackerFill ?? paint.fill).toUpperCase();
+  }
+  return undefined;
+}
+
+/** Important Client Action cards. These show a finished status instead of a percent bar. */
+export function isClientActionCard(card: TrackerCardSpec): boolean {
+  return cardSubmissionColor(card) === CLIENT_CARD_COLOR;
+}
+
+/** Each General and Technical card is an equal share of 100. Client-action cards are left out. */
+export function submissionOverallPercent(approvedIds: readonly string[]): number {
+  const approved = new Set(approvedIds);
+  const percents = TRACKER_CARDS.filter((card) => SUBMISSION_COLORS.has(cardSubmissionColor(card) ?? "")).map((card) => {
+    const tasks = card.taskDates.flatMap((date) => tasksOnDate(date));
+    return shownTrackerPercent(tasks, card.approved === true || approved.has(card.id));
+  });
+  if (percents.length === 0) return 0;
+  const total = percents.reduce((sum, value) => sum + value, 0);
+  return Math.round(total / percents.length);
 }
 
 /** Puts `focusIndex` in the middle of the clear cards when a neighbor exists on both sides. */

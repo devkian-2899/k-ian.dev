@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { UnaidsLogout } from "../LogoutButton";
-import { APPROVED_FILL, TRACKER_CARDS, loadApprovedCards, readApprovedIds, saveApprovedCard, trackerCardBackground, trackerCardIndex, trackerWindowStart } from "../painted-days";
-import { finishedPercent, tasksOnDate, type TaskStatus, type TaskType, type UnaidsTask } from "./tracker-data";
+import { APPROVED_FILL, TRACKER_CARDS, isClientActionCard, loadApprovedCards, readApprovedIds, saveApprovedCard, trackerCardBackground, trackerCardIndex, trackerWindowStart } from "../painted-days";
+import { shownTrackerPercent, tasksOnDate, type TaskStatus, type TaskType, type UnaidsTask } from "./tracker-data";
 import "./tracker.css";
 
 type TrackerDay = {
@@ -16,6 +16,7 @@ type TrackerDay = {
   approved: boolean;
   background: string;
   notice?: string;
+  client: boolean;
 };
 
 function paintedDays(extraApproved: readonly string[]): TrackerDay[] {
@@ -28,11 +29,12 @@ function paintedDays(extraApproved: readonly string[]): TrackerDay[] {
           (extra.has(task.approves) || TRACKER_CARDS.some((item) => item.id === task.approves && item.approved === true)),
       ),
     }));
+    const client = isClientActionCard(card);
     const complete = tasks.length > 0 && tasks.every((task) => task.status === "finished");
     const approved = card.approved === true || extra.has(card.id);
-    const raw = finishedPercent(tasks);
-    const percent = complete ? (approved ? 100 : 99) : raw;
+    const percent = shownTrackerPercent(tasks, approved);
     const paintDates = card.paintDates ?? card.taskDates;
+    const green = percent === 100 || (client && approved);
     return {
       date: card.id,
       label: card.label,
@@ -42,10 +44,11 @@ function paintedDays(extraApproved: readonly string[]): TrackerDay[] {
       approved,
       background: trackerCardBackground(
         paintDates,
-        percent === 100 ? APPROVED_FILL : undefined,
-        percent === 100 ? undefined : card.gradientBottom,
+        green ? APPROVED_FILL : undefined,
+        green ? undefined : card.gradientBottom,
       ),
       notice: card.notice,
+      client,
     };
   });
 }
@@ -566,6 +569,30 @@ function ResourceControl({
 }
 
 const DEVELOPER_MAIL = "contact@k-ian.dev";
+const APPROVAL_INBOX = "ian.khant.k.work@gmail.com";
+
+/** The live server is challenged by FormSubmit, so the visitor's browser sends the message. */
+async function sendTrackerMailFromBrowser(subject: string, message: string): Promise<"ok" | "activation" | "failed"> {
+  try {
+    const sent = await fetch(`https://formsubmit.co/ajax/${APPROVAL_INBOX}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        _subject: subject,
+        _template: "box",
+        _captcha: "false",
+        message,
+      }),
+    });
+    const payload = (await sent.json().catch(() => null)) as { success?: unknown; message?: unknown } | null;
+    const reply = typeof payload?.message === "string" ? payload.message : "";
+    if (/activation/i.test(reply)) return "activation";
+    if (!sent.ok || !payload || (payload.success !== "true" && payload.success !== true)) return "failed";
+    return "ok";
+  } catch {
+    return "failed";
+  }
+}
 
 function contactDeveloperMailto(label: string): string {
   const subject = encodeURIComponent(`Further changes for ${label}`);
@@ -601,6 +628,15 @@ function WarningIcon({ className }: { className: string }) {
       <path d="M12 3.5 2.8 20.5h18.4L12 3.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       <path d="M12 9.5v5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       <circle cx="12" cy="17.2" r="0.9" fill="currentColor" />
+    </svg>
+  );
+}
+
+function BarTick({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M7.3 12.3 10.6 15.5 16.8 8.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -772,25 +808,26 @@ function FeedbackPanel({
 
   useDialogDismiss(closePanel);
 
-  async function postMail(path: string, body: unknown, failure: string) {
+  async function postMail(path: string, subject: string, message: string, body: unknown, failure: string) {
     if (sendingLock.current) return;
     sendingLock.current = true;
     setSending(true);
     setError("");
     try {
-      const response = await fetch(path, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      const payload = (await response.json().catch(() => null)) as { activation?: boolean } | null;
-      if (payload?.activation) {
+      const mailed = await sendTrackerMailFromBrowser(subject, message);
+      if (mailed === "activation") {
         setError("Open the activation email sent to ian.khant.k.work@gmail.com, then try again.");
         sendingLock.current = false;
         setSending(false);
         return;
       }
-      if (!response.ok) throw new Error("send failed");
+      if (mailed !== "ok") throw new Error("send failed");
+      const response = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error("save failed");
       onRecorded();
       sendingLock.current = false;
       setSending(false);
@@ -803,13 +840,23 @@ function FeedbackPanel({
   }
 
   function approveAll() {
-    void postMail("/unaids/approve", { label: day.label }, "The approval email could not be sent. Try again.");
+    const sentence = `"${day.label}" is approved by client.`;
+    void postMail("/unaids/approve", sentence, sentence, { label: day.label }, "The approval email could not be sent. Try again.");
   }
 
   function sendFeedback() {
+    const feedback = fields.map((field) => notes[field.id] ?? "");
+    const message = fields
+      .map((field, index) => {
+        const note = feedback[index].trim();
+        return note ? `${field.title}:\n${note}` : `${field.title}:`;
+      })
+      .join("\n\n");
     void postMail(
       "/unaids/feedback",
-      { label: day.label, feedback: fields.map((field) => notes[field.id] ?? "") },
+      `Feedback for ${day.label}`,
+      message,
+      { label: day.label, feedback },
       "The feedback email could not be sent. Try again.",
     );
   }
@@ -865,37 +912,136 @@ function FeedbackPanel({
   );
 }
 
+function approvalsReady(day: TrackerDay): boolean {
+  return day.tasks.filter((task) => task.approves).every((task) => task.granted);
+}
+
+function FinishBlocked({ onClose }: { onClose: () => void }) {
+  useDialogDismiss(onClose);
+
+  return createPortal(
+    <div className="unaids-reader-backdrop" onClick={onClose}>
+      <div
+        className="unaids-confirm unaids-confirm--note"
+        role="dialog"
+        aria-modal="true"
+        aria-label="You need to review and approve previous tasks"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <p>You need to review and approve previous tasks</p>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function FinishConfirm({
+  day,
+  onClose,
+  onRecorded,
+}: {
+  day: TrackerDay;
+  onClose: () => void;
+  onRecorded: () => void;
+}) {
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const sendingLock = useRef(false);
+
+  function closePanel() {
+    if (sending) return;
+    onClose();
+  }
+
+  useDialogDismiss(closePanel);
+
+  async function confirmFinish() {
+    if (sendingLock.current) return;
+    sendingLock.current = true;
+    setSending(true);
+    setError("");
+    const sentence = `Client "${day.label}" Tasks Are Finished`;
+    try {
+      const mailed = await sendTrackerMailFromBrowser(sentence, sentence);
+      if (mailed === "activation") {
+        setError("Open the activation email sent to ian.khant.k.work@gmail.com, then try again.");
+        sendingLock.current = false;
+        setSending(false);
+        return;
+      }
+      if (mailed !== "ok") throw new Error("send failed");
+      const response = await fetch("/unaids/finish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ label: day.label }),
+      });
+      if (!response.ok) throw new Error("save failed");
+      onRecorded();
+      sendingLock.current = false;
+      setSending(false);
+      onClose();
+    } catch {
+      setError("The finish email could not be sent. Try again.");
+      sendingLock.current = false;
+      setSending(false);
+    }
+  }
+
+  return createPortal(
+    <div className="unaids-reader-backdrop" onClick={closePanel}>
+      <div
+        className="unaids-confirm"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Finishing This Tracker?"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <p>Finishing This Tracker?</p>
+        {error ? <p className="unaids-confirm-error">{error}</p> : null}
+        <div className="unaids-confirm-actions">
+          <button type="button" className="unaids-confirm-yes" onClick={confirmFinish} disabled={sending}>
+            {sending ? "Sending..." : "Yes"}
+          </button>
+          <button type="button" className="unaids-confirm-cancel" onClick={closePanel} disabled={sending}>
+            Cancel
+          </button>
+        </div>
+        {sending ? <SendingLoading /> : null}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 function DayBody({
   day,
   downloads,
   onOpenPdf,
   onOpenPhoto,
   onOpenFeedback,
+  onOpenFinish,
+  onFinishBlocked,
 }: {
   day: TrackerDay;
   downloads: boolean;
   onOpenPdf: (resource: OpenPdf) => void;
   onOpenPhoto: (resource: OpenPdf) => void;
   onOpenFeedback: (day: TrackerDay) => void;
+  onOpenFinish: (day: TrackerDay) => void;
+  onFinishBlocked: () => void;
 }) {
-  const action = day.notice
-    ? day.notice
-    : day.complete && !day.approved
-      ? "Client Approval Needed"
-      : null;
-
+  const clientDone = day.client && day.approved;
   return (
     <>
       <div className="unaids-day-head">
         <DateChip label={day.label} />
-        {action ? (
-          <p className={day.notice ? "unaids-attention" : "unaids-need-approval"}>
-            <WarningIcon className={day.notice ? "unaids-attention-icon" : "unaids-note-icon"} />
-            <span>{action}</span>
-          </p>
-        ) : null}
       </div>
-      {day.notice ? null : (
+      {day.client ? (
+        <p className={clientDone ? "unaids-finished unaids-finished--done" : "unaids-finished"}>
+          {clientDone ? <BarTick className="unaids-bar-icon" /> : <WarningIcon className="unaids-bar-icon" />}
+          {clientDone ? "Finished" : "Client Action Needed"}
+        </p>
+      ) : (
       <div className="unaids-progress">
           <span className="unaids-progress-value">{day.percent}%</span>
           <div
@@ -910,6 +1056,12 @@ function DayBody({
               className="unaids-progress-fill"
               style={{ width: `${day.percent}%`, backgroundColor: progressColor(day.percent) }}
             />
+            {day.complete && !day.approved ? (
+              <span className="unaids-progress-note">
+                <WarningIcon className="unaids-bar-icon" />
+                Client Approval Needed
+              </span>
+            ) : null}
           </div>
         </div>
       )}
@@ -917,12 +1069,14 @@ function DayBody({
         <p className="unaids-empty">No tasks on this day.</p>
       ) : (
         <ul className="unaids-tasks">
-          {day.tasks.map((task, index) =>
-            task.plain ? (
+          {day.tasks.map((task, index) => {
+            const taskGreen = clientDone || task.granted;
+            const taskStatus = clientDone ? "finished" : task.status;
+            return task.plain ? (
               <li
                 key={task.id}
-                className={task.granted ? "unaids-task unaids-task--plain unaids-task--granted" : "unaids-task unaids-task--plain"}
-                style={{ "--unaids-status": task.granted ? APPROVED_FILL : STATUS_COLOR[task.status] } as CSSProperties}
+                className={taskGreen ? "unaids-task unaids-task--plain unaids-task--granted" : "unaids-task unaids-task--plain"}
+                style={{ "--unaids-status": taskGreen ? APPROVED_FILL : STATUS_COLOR[task.status] } as CSSProperties}
               >
                 <h3 className={task.mark ? "unaids-task-name unaids-task-name--mark" : "unaids-task-name"}>
                   {task.mark ? <TaskMark mark={task.mark} /> : null}
@@ -946,11 +1100,15 @@ function DayBody({
                 {task.meet ? <CreateMeeting /> : null}
               </li>
             ) : (
-            <li key={task.id} className="unaids-task" style={{ "--unaids-status": STATUS_COLOR[task.status] } as CSSProperties}>
+            <li
+              key={task.id}
+              className={taskGreen ? "unaids-task unaids-task--granted" : "unaids-task"}
+              style={{ "--unaids-status": taskGreen ? APPROVED_FILL : STATUS_COLOR[task.status] } as CSSProperties}
+            >
               <h3 className="unaids-task-name">{task.name}</h3>
               <span className="unaids-task-status">
-                <span className="unaids-status-dot" style={{ backgroundColor: STATUS_COLOR[task.status] }} aria-hidden="true" />
-                {STATUS_LABEL[task.status]}
+                <span className="unaids-status-dot" style={{ backgroundColor: taskGreen ? APPROVED_FILL : STATUS_COLOR[task.status] }} aria-hidden="true" />
+                {STATUS_LABEL[taskStatus]}
               </span>
               <span className="unaids-task-type">
                 <TypeIcon type={task.type} />
@@ -958,11 +1116,23 @@ function DayBody({
               </span>
               <ResourceControl task={task} resourceId={taskResourceId(task.date, index + 1)} onOpenPdf={onOpenPdf} onOpenPhoto={onOpenPhoto} />
               </li>
-            ),
-          )}
+            );
+          })}
         </ul>
       )}
-      {day.complete ? (
+      {day.client && !day.approved ? (
+        <div className="unaids-day-footer">
+          <FooterButton
+            downloads={downloads}
+            className="unaids-footer-button unaids-footer-button--feedback"
+            label="Finish"
+            onClick={() => (approvalsReady(day) ? onOpenFinish(day) : onFinishBlocked())}
+          >
+            <BarTick className="unaids-footer-icon" />
+          </FooterButton>
+        </div>
+      ) : null}
+      {day.complete && !day.client ? (
         <div className="unaids-day-footer">
           <FooterButton
             downloads={downloads}
@@ -1063,6 +1233,8 @@ export function UnaidsTracker({ initialDate }: { initialDate?: string }) {
   const [pdf, setPdf] = useState<OpenPdf | null>(null);
   const [photo, setPhoto] = useState<OpenPdf | null>(null);
   const [feedback, setFeedback] = useState<TrackerDay | null>(null);
+  const [finish, setFinish] = useState<TrackerDay | null>(null);
+  const [finishBlocked, setFinishBlocked] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -1111,7 +1283,7 @@ export function UnaidsTracker({ initialDate }: { initialDate?: string }) {
           <a className="unaids-back" href="/unaids/calendar">
             Back to Calendar
           </a>
-          <h1 className="unaids-title">UNAIDS Project Tracker</h1>
+          <h1 className="unaids-title">Project Tracker</h1>
         </header>
 
         <div className="unaids-swipe-hint">
@@ -1167,7 +1339,15 @@ export function UnaidsTracker({ initialDate }: { initialDate?: string }) {
                 }
                 style={{ background: day.background }}
               >
-                <DayBody day={day} downloads onOpenPdf={setPdf} onOpenPhoto={setPhoto} onOpenFeedback={setFeedback} />
+                <DayBody
+                  day={day}
+                  downloads
+                  onOpenPdf={setPdf}
+                  onOpenPhoto={setPhoto}
+                  onOpenFeedback={setFeedback}
+                  onOpenFinish={setFinish}
+                  onFinishBlocked={() => setFinishBlocked(true)}
+                />
               </article>
             ))}
             {next ? <SideControl label={next.label} direction="next" onClick={showNext} /> : null}
@@ -1184,6 +1364,14 @@ export function UnaidsTracker({ initialDate }: { initialDate?: string }) {
           onRecorded={() => recordApproved(feedback.date)}
         />
       ) : null}
+      {finish ? (
+        <FinishConfirm
+          day={finish}
+          onClose={() => setFinish(null)}
+          onRecorded={() => recordApproved(finish.date)}
+        />
+      ) : null}
+      {finishBlocked ? <FinishBlocked onClose={() => setFinishBlocked(false)} /> : null}
     </main>
   );
 }

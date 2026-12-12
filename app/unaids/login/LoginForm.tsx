@@ -84,8 +84,12 @@ export function LoginForm() {
   return (
     <main className="unaids-tracker unaids-tracker--login">
       <div className="unaids-login">
+        <div className="unaids-login-logos">
+          <img src="/images/Unaids.png" alt="UNAIDS" />
+          <img src="/images/Icon.png" alt="Dev.Kian" />
+        </div>
         <form className="unaids-login-card" onSubmit={onSubmit}>
-          <h1 className="unaids-login-title">UNAIDS Project</h1>
+          <h1 className="unaids-login-title">UNAIDS Web Project</h1>
           {phase !== "form" ? (
             phase === "auto" ? <p className="unaids-login-status">Signing in...</p> : null
           ) : (
