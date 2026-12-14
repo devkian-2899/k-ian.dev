@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { approvedCalendarDates, calendarDayPaint, latestFinishedOrApprovedDate, loadApprovedCards, paintedIsoDate, submissionOverallPercent } from "../painted-days";
+import {
+  GENERAL_SUBMISSION_COLOR,
+  approvedCalendarDates,
+  calendarDayPaint,
+  latestFinishedOrApprovedDate,
+  loadApprovedCards,
+  calendarMonthInteractionBlockMessage,
+  isCalendarMonthInteractionBlocked,
+  paintedIsoDate,
+} from "../painted-days";
 import { UnaidsLogout } from "../LogoutButton";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -21,7 +30,7 @@ function mondayIndex(year: number, monthIndex: number, day: number): number {
 export function UnaidsCalendar() {
   const [approvedIds, setApprovedIds] = useState<string[]>([]);
   const approvedDates = useMemo(() => approvedCalendarDates(approvedIds), [approvedIds]);
-  const overall = useMemo(() => submissionOverallPercent(approvedIds), [approvedIds]);
+  const overall = 0;
   const trackerDate = useMemo(() => latestFinishedOrApprovedDate(approvedIds), [approvedIds]);
 
   useEffect(() => {
@@ -65,7 +74,7 @@ export function UnaidsCalendar() {
 
         <div className="unaids-legend" aria-label="Submission types">
           <span className="unaids-legend-item">
-            <span className="unaids-legend-swatch" style={{ backgroundColor: "#545454" }} />
+            <span className="unaids-legend-swatch" style={{ backgroundColor: GENERAL_SUBMISSION_COLOR }} />
             General Submission
           </span>
           <br className="unaids-legend-break" />
@@ -93,8 +102,18 @@ export function UnaidsCalendar() {
               ...Array.from({ length: month.lastDay }, (_, index) => index + 1),
             ];
 
+            const monthBlocked = isCalendarMonthInteractionBlocked(month.year, month.monthIndex);
+
             return (
-              <article key={month.name} className="unaids-month-card">
+              <article
+                key={month.name}
+                className={monthBlocked ? "unaids-month-card unaids-month-card--interaction-blocked" : "unaids-month-card"}
+              >
+                {monthBlocked ? (
+                  <div className="unaids-day-blocker" role="status">
+                    <p>{calendarMonthInteractionBlockMessage(month.year, month.monthIndex)}</p>
+                  </div>
+                ) : null}
                 <h2>{month.name}</h2>
                 <div className="unaids-cal-week">
                   {WEEKDAYS.map((day) => (
@@ -125,7 +144,7 @@ export function UnaidsCalendar() {
                           backgroundColor: paint.fill,
                           borderColor: paint.border ?? paint.fill,
                           borderWidth: paint.border ? 4 : 1,
-                          color: "#fff",
+                          color: paint.fill === GENERAL_SUBMISSION_COLOR ? "#142033" : "#fff",
                         }}
                       >
                         {day}

@@ -3,7 +3,21 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { UnaidsLogout } from "../LogoutButton";
-import { APPROVED_FILL, TRACKER_CARDS, isClientActionCard, loadApprovedCards, readApprovedIds, saveApprovedCard, trackerCardBackground, trackerCardIndex, trackerWindowStart } from "../painted-days";
+import {
+  APPROVED_FILL,
+  GENERAL_SUBMISSION_COLOR,
+  TRACKER_CARDS,
+  isClientActionCard,
+  loadApprovedCards,
+  readApprovedIds,
+  saveApprovedCard,
+  trackerCardBackground,
+  isTrackerCardInteractionBlocked,
+  trackerTintOverlayMessage,
+  trackerCardIndex,
+  trackerHeadingForCard,
+  trackerWindowStart,
+} from "../painted-days";
 import { shownTrackerPercent, tasksOnDate, type TaskStatus, type TaskType, type UnaidsTask } from "./tracker-data";
 import "./tracker.css";
 
@@ -17,6 +31,8 @@ type TrackerDay = {
   background: string;
   notice?: string;
   client: boolean;
+  interactionBlocked: boolean;
+  tintOverlayMessage: string | null;
 };
 
 function paintedDays(extraApproved: readonly string[]): TrackerDay[] {
@@ -49,16 +65,24 @@ function paintedDays(extraApproved: readonly string[]): TrackerDay[] {
       ),
       notice: card.notice,
       client,
+      interactionBlocked: isTrackerCardInteractionBlocked(card.id),
+      tintOverlayMessage: trackerTintOverlayMessage(card.id),
     };
   });
 }
 
-/** 0–99% runs from pale blue to #0070C0. 100% is green. */
-function progressColor(percent: number): string {
-  if (percent >= 100) return APPROVED_FILL;
-  const amount = Math.min(99, Math.max(0, percent)) / 99;
+function progressFillStyle(percent: number): CSSProperties {
+  if (percent >= 100) return { backgroundColor: APPROVED_FILL };
+  if (percent >= 95) {
+    return {
+      background: `linear-gradient(90deg, ${APPROVED_FILL} 0%, ${APPROVED_FILL} 95%, ${GENERAL_SUBMISSION_COLOR} 95%, ${GENERAL_SUBMISSION_COLOR} 100%)`,
+    };
+  }
+  const amount = Math.min(94, Math.max(0, percent)) / 94;
   const mix = (from: number, to: number) => Math.round(from + (to - from) * amount);
-  return `rgb(${mix(214, 0)}, ${mix(232, 112)}, ${mix(247, 192)})`;
+  return {
+    backgroundColor: `rgb(${mix(255, 154)}, ${mix(237, 198)}, ${mix(147, 68)})`,
+  };
 }
 
 const STATUS_LABEL: Record<TaskStatus, string> = {
@@ -1054,7 +1078,7 @@ function DayBody({
           >
             <div
               className="unaids-progress-fill"
-              style={{ width: `${day.percent}%`, backgroundColor: progressColor(day.percent) }}
+              style={{ width: `${day.percent}%`, ...progressFillStyle(day.percent) }}
             />
             {day.complete && !day.approved ? (
               <span className="unaids-progress-note">
@@ -1114,7 +1138,11 @@ function DayBody({
                 <TypeIcon type={task.type} />
                 {task.type}
               </span>
-              <ResourceControl task={task} resourceId={taskResourceId(task.date, index + 1)} onOpenPdf={onOpenPdf} onOpenPhoto={onOpenPhoto} />
+              {task.upload ? (
+                <UploadControl />
+              ) : (
+                <ResourceControl task={task} resourceId={taskResourceId(task.date, index + 1)} onOpenPdf={onOpenPdf} onOpenPhoto={onOpenPhoto} />
+              )}
               </li>
             );
           })}
@@ -1257,6 +1285,8 @@ export function UnaidsTracker({ initialDate }: { initialDate?: string }) {
   const maxStart = Math.max(0, days.length - visibleCount);
   const previous = start > 0 ? days[start - 1] : null;
   const visible = days.slice(start, start + visibleCount);
+  const activeDay = visible[visibleCount === 3 ? 1 : 0];
+  const trackerHeading = trackerHeadingForCard(activeDay?.date ?? TRACKER_CARDS[0]?.id ?? "");
   const next = start + visibleCount < days.length ? days[start + visibleCount] : null;
   const rowClass = [
     "unaids-row",
@@ -1283,7 +1313,7 @@ export function UnaidsTracker({ initialDate }: { initialDate?: string }) {
           <a className="unaids-back" href="/unaids/calendar">
             Back to Calendar
           </a>
-          <h1 className="unaids-title">Project Tracker</h1>
+          <h1 className="unaids-title">{trackerHeading}</h1>
         </header>
 
         <div className="unaids-swipe-hint">
@@ -1334,11 +1364,31 @@ export function UnaidsTracker({ initialDate }: { initialDate?: string }) {
             {visible.map((day, index) => (
               <article
                 key={day.date}
-                className={
-                  !compact && visible.length === 3 && index === 1 ? "unaids-day unaids-day--active" : "unaids-day"
-                }
+                className={[
+                  "unaids-day",
+                  !compact && visible.length === 3 && index === 1 ? "unaids-day--active" : "",
+                  day.interactionBlocked ? "unaids-day--interaction-blocked" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 style={{ background: day.background }}
               >
+                {day.interactionBlocked ? (
+                  <div
+                    className={
+                      day.tintOverlayMessage ? "unaids-day-blocker unaids-day-blocker--labeled" : "unaids-day-blocker"
+                    }
+                    role={day.tintOverlayMessage ? "status" : undefined}
+                    aria-hidden={day.tintOverlayMessage ? undefined : true}
+                  >
+                    {day.tintOverlayMessage ? (
+                      <div className="unaids-day-blocker-label">
+                        <WarningIcon className="unaids-day-blocker-icon" />
+                        <p>{day.tintOverlayMessage}</p>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
                 <DayBody
                   day={day}
                   downloads

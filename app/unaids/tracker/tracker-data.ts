@@ -36,9 +36,9 @@ const RESOURCE = {
 /** Task rows for the tracker. Day percent counts tasks with status `finished`. */
 export const UNAIDS_TASKS: UnaidsTask[] = [
   {
-    id: "2026-12-15-b",
-    date: "2026-12-15",
-    name: "Workplan and Timeline",
+    id: "2026-12-14-a",
+    date: "2026-12-14",
+    name: "Workplan & Timeline(Draft)",
     type: "Report",
     status: "finished",
     ...RESOURCE,
@@ -46,13 +46,21 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2026-12-15-a",
     date: "2026-12-15",
-    name: "Issue Logs (Old)",
+    name: "Technical Analysis Report",
     type: "Report",
     status: "finished",
     ...RESOURCE,
   },
   {
-    id: "2026-12-15-d",
+    id: "2026-12-15-b",
+    date: "2026-12-15",
+    name: "Feasibility & Risk Assessment",
+    type: "Report",
+    status: "finished",
+    ...RESOURCE,
+  },
+  {
+    id: "2026-12-15-c",
     date: "2026-12-15",
     name: "Issue Log (New)",
     type: "Report",
@@ -60,9 +68,17 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     ...RESOURCE,
   },
   {
+    id: "2026-12-15-d",
+    date: "2026-12-15",
+    name: "Workplan & Timeline (v.1)",
+    type: "Report",
+    status: "finished",
+    ...RESOURCE,
+  },
+  {
     id: "2026-12-16-b",
     date: "2026-12-16",
-    name: "Approval for 15.Dec Track",
+    name: "Review for 15.Dec Track",
     type: "Document",
     status: "not-started",
     plain: true,
@@ -73,7 +89,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2026-12-16-a",
     date: "2026-12-16",
-    name: "Share all the previous resources here.",
+    name: "Share all the previous resources",
     type: "Document",
     status: "not-started",
     plain: true,
@@ -82,15 +98,15 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     ...RESOURCE,
   },
   {
-    id: "2026-12-17-d",
+    id: "2026-12-17-a",
     date: "2026-12-17",
-    name: "Technical Analysis Report",
+    name: "Issue Log (Old)",
     type: "Report",
     status: "finished",
     ...RESOURCE,
   },
   {
-    id: "2026-12-17-e",
+    id: "2026-12-17-b",
     date: "2026-12-17",
     name: "Software Requirements Specification (SRS)",
     type: "Report",
@@ -98,49 +114,33 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     ...RESOURCE,
   },
   {
-    id: "2026-12-17-f",
-    date: "2026-12-17",
-    name: "Feasibility & Risk Assessment",
-    type: "Report",
-    status: "finished",
-    ...RESOURCE,
-  },
-  {
-    id: "2026-12-17-g",
+    id: "2026-12-17-c",
     date: "2026-12-17",
     name: "System Architecture Design",
     type: "Design",
-    status: "finished",
-    ...RESOURCE,
-  },
-  {
-    id: "2026-12-20-e",
-    date: "2026-12-20",
-    name: "Content Model Sheet",
-    type: "Report",
-    status: "finished",
-    ...RESOURCE,
-  },
-  {
-    id: "2026-12-20-c",
-    date: "2026-12-20",
-    name: "Wireframe",
-    type: "Design",
-    status: "finished",
+    status: "wip",
     ...RESOURCE,
   },
   {
     id: "2026-12-20-a",
     date: "2026-12-20",
-    name: "Sitemap",
-    type: "Design",
+    name: "Content Specification Document (CSD)",
+    type: "Report",
     status: "finished",
     ...RESOURCE,
   },
   {
     id: "2026-12-20-b",
     date: "2026-12-20",
-    name: "Userflow Diagram",
+    name: "Content Model Sheet",
+    type: "Report",
+    status: "wip",
+    ...RESOURCE,
+  },
+  {
+    id: "2026-12-20-c",
+    date: "2026-12-20",
+    name: "Wireframe Design (UI)",
     type: "Design",
     status: "finished",
     ...RESOURCE,
@@ -148,14 +148,40 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2026-12-20-d",
     date: "2026-12-20",
-    name: "Information Architecture",
+    name: "Sitemap",
     type: "Design",
     status: "finished",
     ...RESOURCE,
   },
   {
+    id: "2026-12-20-e",
+    date: "2026-12-20",
+    name: "Userflow Diagram",
+    type: "Design",
+    status: "not-started",
+    ...RESOURCE,
+  },
+  {
+    id: "2026-12-20-f",
+    date: "2026-12-20",
+    name: "Information Architecture",
+    type: "Design",
+    status: "not-started",
+    ...RESOURCE,
+  },
+  {
     id: "2026-12-23-a",
-    date: "2026-12-23",
+    date: "2026-12-21",
+    name: "Client-Developer Meeting (Important)",
+    type: "Document",
+    status: "not-started",
+    plain: true,
+    meet: true,
+    ...RESOURCE,
+  },
+  {
+    id: "2026-12-23-b",
+    date: "2026-12-21",
     name: "Approval for 17.Dec Track",
     type: "Document",
     status: "not-started",
@@ -165,25 +191,23 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     ...RESOURCE,
   },
   {
-    id: "2026-12-23-b",
-    date: "2026-12-23",
+    id: "2026-12-23-c",
+    date: "2026-12-21",
     name: "Approval for 20.Dec Track",
     type: "Document",
     status: "not-started",
     plain: true,
     mark: "tick",
     approves: "2026-12-20",
-    points: ["Content Model Sheet", "Wireframe"],
+    points: ["CSD", "Wireframe", "Sitemap"],
     ...RESOURCE,
   },
   {
-    id: "2026-12-23-c",
+    id: "2026-12-23-d",
     date: "2026-12-23",
-    name: "Client-Developer Meeting (Optional)",
-    type: "Document",
-    status: "not-started",
-    plain: true,
-    meet: true,
+    name: "Workplan & Timeline (Final)",
+    type: "Report",
+    status: "wip",
     ...RESOURCE,
   },
   {
@@ -199,7 +223,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-24",
     name: "Database Design Document (DDD)",
     type: "Report",
-    status: "finished",
+    status: "wip",
     ...RESOURCE,
   },
   {
@@ -207,7 +231,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-24",
     name: "Class Diagram",
     type: "Design",
-    status: "finished",
+    status: "not-started",
     ...RESOURCE,
   },
   {
@@ -215,7 +239,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     date: "2026-12-24",
     name: "Object-Oriented Design Document (OODD)",
     type: "Report",
-    status: "finished",
+    status: "not-started",
     ...RESOURCE,
   },
   {
@@ -229,7 +253,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2026-12-25-a",
     date: "2026-12-25",
-    name: "Weekly Report & Backup",
+    name: "Weekly R & B",
     type: "Report & Data Backup",
     status: "not-started",
     ...RESOURCE,
@@ -245,7 +269,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2026-12-31-b",
     date: "2026-12-31",
-    name: "Apply Wireframe (UI)",
+    name: "UI Implementation",
     type: "Coding",
     status: "not-started",
     ...RESOURCE,
@@ -253,7 +277,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2026-12-31-c",
     date: "2026-12-31",
-    name: "Manual Data Input (Static Data)",
+    name: "Data Input (Static)",
     type: "Data Administration",
     status: "not-started",
     ...RESOURCE,
@@ -261,45 +285,29 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2026-12-31-d",
     date: "2026-12-31",
-    name: "System Testing (1)",
-    type: "Testing",
+    name: "Deploy Demo (IP.1)",
+    type: "Deploy",
     status: "not-started",
     ...RESOURCE,
   },
   {
     id: "2027-01-01-a",
     date: "2027-01-01",
-    name: "Monthly Report (Dec)",
+    name: "Monthly R & B (Dec)",
     type: "Report & Data Backup",
     status: "not-started",
     ...RESOURCE,
   },
   {
+    id: "2027-01-01-b",
+    date: "2027-01-01",
+    name: "System Testing (IP.1)",
+    type: "Testing",
+    status: "not-started",
+    ...RESOURCE,
+  },
+  {
     id: "2027-01-03-a",
-    date: "2027-01-03",
-    name: "Unit Testing (1)",
-    type: "Testing",
-    status: "not-started",
-    ...RESOURCE,
-  },
-  {
-    id: "2027-01-03-b",
-    date: "2027-01-03",
-    name: "Integration Testing (1)",
-    type: "Testing",
-    status: "not-started",
-    ...RESOURCE,
-  },
-  {
-    id: "2027-01-03-c",
-    date: "2027-01-03",
-    name: "Testing Phase (1) Report",
-    type: "Report",
-    status: "not-started",
-    ...RESOURCE,
-  },
-  {
-    id: "2027-01-03-d",
     date: "2027-01-03",
     name: "Auth & Admin Panel",
     type: "Coding",
@@ -307,17 +315,17 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     ...RESOURCE,
   },
   {
-    id: "2027-01-03-e",
+    id: "2027-01-03-b",
     date: "2027-01-03",
-    name: "Major Data Management Function",
+    name: "Data Mgmt v.1",
     type: "Coding",
     status: "not-started",
     ...RESOURCE,
   },
   {
-    id: "2027-01-03-f",
+    id: "2027-01-03-c",
     date: "2027-01-03",
-    name: "Adding All Dynamic Data On Demo Server",
+    name: "Demo Dynamic Data",
     type: "Data Administration",
     status: "not-started",
     ...RESOURCE,
@@ -325,10 +333,51 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2027-01-04-a",
     date: "2027-01-04",
-    name: "Client Testing For UI and Static Data",
+    name: "Unit Testing (IP.1)",
+    type: "Testing",
+    status: "not-started",
+    ...RESOURCE,
+  },
+  {
+    id: "2027-01-04-b",
+    date: "2027-01-04",
+    name: "Integration Test (IP.1)",
+    type: "Testing",
+    status: "not-started",
+    ...RESOURCE,
+  },
+  {
+    id: "2027-01-04-c",
+    date: "2027-01-04",
+    name: "Testing Report (IP.1)",
+    type: "Report",
+    status: "not-started",
+    ...RESOURCE,
+  },
+  {
+    id: "2027-01-05-a",
+    date: "2027-01-05",
+    name: "Client Testing (IP.1)",
     type: "Testing",
     status: "not-started",
     download: true,
+    ...RESOURCE,
+  },
+  {
+    id: "2027-01-06-a",
+    date: "2027-01-06",
+    name: "Submit Test Result (IP.1)",
+    type: "Testing",
+    status: "not-started",
+    upload: true,
+    ...RESOURCE,
+  },
+  {
+    id: "2027-01-08-a",
+    date: "2027-01-08",
+    name: "Weekly R & B",
+    type: "Report & Data Backup",
+    status: "not-started",
     ...RESOURCE,
   },
   {
@@ -350,7 +399,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2027-01-10-c",
     date: "2027-01-10",
-    name: "Launch Searching & Sorting In Demo",
+    name: "Deploy Demo (IP.2)",
     type: "Deploy",
     status: "not-started",
     ...RESOURCE,
@@ -358,15 +407,25 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2027-01-11-a",
     date: "2027-01-11",
-    name: "Client Testing For Searching & Sorting",
+    name: "Client Testing (IP.2)",
     type: "Testing",
     status: "not-started",
+    download: true,
+    ...RESOURCE,
+  },
+  {
+    id: "2027-01-11-b",
+    date: "2027-01-11",
+    name: "Submit Test Result (IP.2)",
+    type: "Testing",
+    status: "not-started",
+    upload: true,
     ...RESOURCE,
   },
   {
     id: "2027-01-12-a",
     date: "2027-01-12",
-    name: "Final Smoke/Built Testing",
+    name: "Unit Testing (IP.1+2)",
     type: "Testing",
     status: "not-started",
     ...RESOURCE,
@@ -374,7 +433,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2027-01-12-b",
     date: "2027-01-12",
-    name: "Final Functional Testing",
+    name: "Integration Test (IP.1+2)",
     type: "Testing",
     status: "not-started",
     ...RESOURCE,
@@ -382,7 +441,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2027-01-12-c",
     date: "2027-01-12",
-    name: "Final Unit Testing",
+    name: "Smoke/Build Test (IP.1+2)",
     type: "Testing",
     status: "not-started",
     ...RESOURCE,
@@ -390,7 +449,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2027-01-12-d",
     date: "2027-01-12",
-    name: "Final Integration Testing",
+    name: "Functional Test (IP.1+2)",
     type: "Testing",
     status: "not-started",
     ...RESOURCE,
@@ -404,25 +463,9 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
     ...RESOURCE,
   },
   {
-    id: "2027-01-13-a",
-    date: "2027-01-13",
-    name: "Final System Testing",
-    type: "Testing",
-    status: "not-started",
-    ...RESOURCE,
-  },
-  {
-    id: "2027-01-13-b",
-    date: "2027-01-13",
-    name: "Final Testing Report v.1.2",
-    type: "Report",
-    status: "not-started",
-    ...RESOURCE,
-  },
-  {
     id: "2027-01-14-a",
     date: "2027-01-14",
-    name: "Final Data & Migration Testing",
+    name: "Data & Migration Test (IP.1+2)",
     type: "Testing",
     status: "not-started",
     ...RESOURCE,
@@ -430,7 +473,7 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2027-01-14-b",
     date: "2027-01-14",
-    name: "Final Operational & Security Testing",
+    name: "Operational Testing (IP.1+2)",
     type: "Testing",
     status: "not-started",
     ...RESOURCE,
@@ -438,40 +481,67 @@ export const UNAIDS_TASKS: UnaidsTask[] = [
   {
     id: "2027-01-14-c",
     date: "2027-01-14",
-    name: "Final Testing Report v.1.3",
+    name: "Final Testing Report v.1.2",
     type: "Report",
-    status: "not-started",
-    ...RESOURCE,
-  },
-  {
-    id: "2027-01-14-d",
-    date: "2027-01-14",
-    name: "PHASE 1 DEMO DEPLOYMENT",
-    type: "Deploy",
     status: "not-started",
     ...RESOURCE,
   },
   {
     id: "2027-01-15-a",
     date: "2027-01-15",
-    name: "Weekly Report & Backup",
+    name: "Weekly R & B",
     type: "Report & Data Backup",
     status: "not-started",
     ...RESOURCE,
   },
   {
-    id: "2027-01-15-b",
-    date: "2027-01-15",
+    id: "2027-01-13-a",
+    date: "2027-01-13",
     name: "If Possible Need Client-Developer Meeting",
     type: "Document",
     status: "not-started",
     plain: true,
     ...RESOURCE,
   },
+  {
+    id: "2027-01-16-a",
+    date: "2027-01-16",
+    name: "Bug Fixing",
+    type: "Coding",
+    status: "not-started",
+    ...RESOURCE,
+  },
+  {
+    id: "2027-01-28-a",
+    date: "2027-01-28",
+    name: "Admin Panel Functions",
+    type: "Coding",
+    status: "not-started",
+    ...RESOURCE,
+  },
 ];
 
 export function tasksOnDate(date: string): UnaidsTask[] {
   return UNAIDS_TASKS.filter((task) => task.date === date);
+}
+
+const TASK_WORK_TOTAL = 95;
+const APPROVAL_PERCENT = 5;
+
+function roundTrackerPercent(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+/** Task work toward 95%: finished = full share, WIP = half share, not started = 0. */
+export function trackerWorkPercent(tasks: UnaidsTask[]): number {
+  if (tasks.length === 0) return 0;
+  const share = TASK_WORK_TOTAL / tasks.length;
+  let total = 0;
+  for (const task of tasks) {
+    if (task.status === "finished") total += share;
+    else if (task.status === "wip") total += share / 2;
+  }
+  return roundTrackerPercent(total);
 }
 
 /** Share of that day's tasks marked finished, from 0 to 100. */
@@ -481,9 +551,10 @@ export function finishedPercent(tasks: UnaidsTask[]): number {
   return Math.round((done / tasks.length) * 100);
 }
 
-/** The percent drawn on a tracker card. A finished card stays at 99 until the client approves it. */
+/** Bar percent: up to 95% from tasks, 95% when complete and awaiting approval, 100% when approved. */
 export function shownTrackerPercent(tasks: UnaidsTask[], approved: boolean): number {
   const complete = tasks.length > 0 && tasks.every((task) => task.status === "finished");
-  if (!complete) return finishedPercent(tasks);
-  return approved ? 100 : 99;
+  if (complete && approved) return TASK_WORK_TOTAL + APPROVAL_PERCENT;
+  if (complete) return TASK_WORK_TOTAL;
+  return trackerWorkPercent(tasks);
 }

@@ -1,4 +1,4 @@
-import { shownTrackerPercent, tasksOnDate } from "./tracker/tracker-data";
+import { tasksOnDate } from "./tracker/tracker-data";
 
 export type PaintedDay = {
   fill: string;
@@ -7,29 +7,36 @@ export type PaintedDay = {
   trackerFill?: string;
 };
 
+/** General submission yellow (calendar fill). Tracker top wash is a pale mix of this. */
+export const GENERAL_SUBMISSION_COLOR = "#ffed93";
+
 /** Keys are `year-monthIndex-day`. Month index is 0–11. */
 export const PAINTED_DAYS: Record<string, PaintedDay> = {
-  "2026-11-15": { fill: "#545454" },
+  "2026-11-15": { fill: GENERAL_SUBMISSION_COLOR },
   "2026-11-16": { fill: "#E31837" },
   "2026-11-17": { fill: "#0070C0" },
   "2026-11-20": { fill: "#0070C0" },
   "2026-11-21": { fill: "#E31837" },
   "2026-11-22": { fill: "#E31837" },
-  "2026-11-23": { fill: "#E31837" },
+  "2026-11-23": { fill: "#E31837", border: GENERAL_SUBMISSION_COLOR, trackerFill: GENERAL_SUBMISSION_COLOR },
   "2026-11-24": { fill: "#0070C0" },
-  "2026-11-25": { fill: "#545454" },
+  "2026-11-25": { fill: GENERAL_SUBMISSION_COLOR },
   "2026-11-31": { fill: "#0070C0" },
   "2027-0-1": { fill: "#0070C0" },
   "2027-0-3": { fill: "#0070C0" },
-  "2027-0-4": { fill: "#E31837" },
+  "2027-0-4": { fill: "#0070C0" },
   "2027-0-5": { fill: "#E31837" },
   "2027-0-6": { fill: "#E31837" },
+  "2027-0-7": { fill: "#E31837" },
+  "2027-0-8": { fill: "#E31837", border: GENERAL_SUBMISSION_COLOR, trackerFill: GENERAL_SUBMISSION_COLOR },
   "2027-0-10": { fill: "#0070C0" },
   "2027-0-11": { fill: "#E31837" },
   "2027-0-12": { fill: "#0070C0", border: "#E31837", trackerFill: "#0070C0" },
-  "2027-0-13": { fill: "#0070C0", border: "#E31837", trackerFill: "#0070C0" },
+  "2027-0-13": { fill: "#E31837" },
   "2027-0-14": { fill: "#0070C0", border: "#E31837", trackerFill: "#0070C0" },
-  "2027-0-15": { fill: "#E31837" },
+  "2027-0-15": { fill: "#E31837", border: GENERAL_SUBMISSION_COLOR, trackerFill: GENERAL_SUBMISSION_COLOR },
+  "2027-0-20": { fill: "#0070C0" },
+  "2027-0-28": { fill: "#0070C0" },
 };
 
 const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -182,12 +189,15 @@ export function calendarDayPaint(
   approvedDates: ReadonlySet<string>,
 ): PaintedDay | undefined {
   const paint = paintedDay(year, monthIndex, day);
-  if (!approvedDates.has(paintedIsoDate(year, monthIndex, day))) return paint;
+  const iso = paintedIsoDate(year, monthIndex, day);
+  if (!approvedDates.has(iso)) return paint;
+  if (iso === "2026-12-15") return paint;
   return paint ? { ...paint, fill: APPROVED_FILL, border: paint.border ? APPROVED_FILL : undefined } : { fill: APPROVED_FILL };
 }
 
 export const TRACKER_CARDS: TrackerCardSpec[] = [
-  { id: "2026-12-15", label: "15.Dec.2026", opensFrom: ["2026-12-15"], taskDates: ["2026-12-15"] },
+  { id: "2026-12-14", label: "14.Dec.2026", opensFrom: ["2026-12-15"], taskDates: ["2026-12-14"] },
+  { id: "2026-12-15", label: "15.Dec.2026", opensFrom: [], taskDates: ["2026-12-15"], paintDates: ["2026-12-15"] },
   {
     id: "2026-12-16",
     label: "16.Dec.2026",
@@ -200,40 +210,132 @@ export const TRACKER_CARDS: TrackerCardSpec[] = [
   {
     id: "2026-12-21-23",
     label: "21-23.Dec.2026",
-    opensFrom: ["2026-12-21", "2026-12-22", "2026-12-23"],
-    taskDates: ["2026-12-23"],
+    opensFrom: ["2026-12-21", "2026-12-22"],
+    taskDates: ["2026-12-21"],
     paintDates: ["2026-12-21"],
     notice: "Client Action Needed",
   },
+  { id: "2026-12-23", label: "23.Dec.2026", opensFrom: ["2026-12-23"], taskDates: ["2026-12-23"] },
   { id: "2026-12-24", label: "24.Dec.2026", opensFrom: ["2026-12-24"], taskDates: ["2026-12-24"] },
   { id: "2026-12-25", label: "25.Dec.2026", opensFrom: ["2026-12-25"], taskDates: ["2026-12-25"] },
   { id: "2026-12-31", label: "31.Dec.2026", opensFrom: ["2026-12-31"], taskDates: ["2026-12-31"] },
   { id: "2027-01-01", label: "1.Jan.2027", opensFrom: ["2027-01-01"], taskDates: ["2027-01-01"] },
   { id: "2027-01-03", label: "3.Jan.2027", opensFrom: ["2027-01-03"], taskDates: ["2027-01-03"] },
+  { id: "2027-01-04", label: "4.Jan.2027", opensFrom: ["2027-01-04"], taskDates: ["2027-01-04"] },
   {
-    id: "2027-01-04-06",
-    label: "4-6.Jan (Client Testing Window)",
-    opensFrom: ["2027-01-04", "2027-01-05", "2027-01-06"],
-    taskDates: ["2027-01-04", "2027-01-05", "2027-01-06"],
+    id: "2027-01-04-08",
+    label: "4-8.Jan (Client Testing Window)",
+    opensFrom: ["2027-01-05", "2027-01-06", "2027-01-07"],
+    taskDates: ["2027-01-05", "2027-01-06", "2027-01-07"],
+    paintDates: ["2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08"],
   },
+  { id: "2027-01-08", label: "8.Jan.2027", opensFrom: ["2027-01-08"], taskDates: ["2027-01-08"] },
   { id: "2027-01-10", label: "10.Jan.2027", opensFrom: ["2027-01-10"], taskDates: ["2027-01-10"] },
   {
     id: "2027-01-11-15",
     label: "11-15.Jan (Client Testing Window)",
-    opensFrom: ["2027-01-11"],
-    taskDates: ["2027-01-11"],
-    paintDates: ["2027-01-11"],
+    opensFrom: ["2027-01-11", "2027-01-13"],
+    taskDates: ["2027-01-11", "2027-01-13"],
+    paintDates: ["2027-01-11", "2027-01-13", "2027-01-15"],
   },
   { id: "2027-01-12", label: "12.Jan.2027", opensFrom: ["2027-01-12"], taskDates: ["2027-01-12"] },
-  { id: "2027-01-13", label: "13.Jan.2027", opensFrom: ["2027-01-13"], taskDates: ["2027-01-13"] },
   { id: "2027-01-14", label: "14.Jan.2027", opensFrom: ["2027-01-14"], taskDates: ["2027-01-14"] },
   { id: "2027-01-15", label: "15.Jan.2027", opensFrom: ["2027-01-15"], taskDates: ["2027-01-15"] },
+  {
+    id: "2027-01-16-20",
+    label: "16-20.Jan.2027",
+    opensFrom: ["2027-01-16", "2027-01-17", "2027-01-18", "2027-01-19", "2027-01-20"],
+    taskDates: ["2027-01-16"],
+    paintDates: ["2027-01-16", "2027-01-17", "2027-01-18", "2027-01-19", "2027-01-20"],
+  },
+  {
+    id: "2027-01-28",
+    label: "28.JAN",
+    opensFrom: ["2027-01-28"],
+    taskDates: ["2027-01-28"],
+  },
 ];
+
+export const CALENDAR_TINT_MESSAGE_FEB_MAR = "Available End of Dec";
+export const TRACKER_TINT_MESSAGE_DEC15_23 = "Available After Signing Contract...";
+export const TRACKER_TINT_MESSAGE_DEC24_JAN = "Available After Client Discussion Phase...";
+
+const INTERACTION_BLOCKED_CARD_IDS = new Set([
+  "2026-12-15",
+  "2026-12-16",
+  "2026-12-17",
+  "2026-12-20",
+  "2026-12-21-23",
+  "2026-12-23",
+]);
+
+function trackerCardBlockAnchor(card: TrackerCardSpec): string {
+  const dates = [...card.opensFrom, ...card.taskDates];
+  return dates.sort()[0] ?? "";
+}
+
+/** Tint overlay; blocked through client discussion (Dec) and Feb–Mar preview on calendar. */
+export function isTrackerCardInteractionBlocked(cardId: string): boolean {
+  if (INTERACTION_BLOCKED_CARD_IDS.has(cardId)) return true;
+  const card = TRACKER_CARDS.find((item) => item.id === cardId);
+  if (!card) return false;
+  const anchor = trackerCardBlockAnchor(card);
+  return (
+    (anchor >= "2026-12-24" && anchor <= "2027-01-31") ||
+    (anchor >= "2027-02-01" && anchor <= "2027-03-31")
+  );
+}
+
+/** White label on tracker tint for blocked cards (15–23 Dec and 24 Dec–end Jan). */
+export function trackerTintOverlayMessage(cardId: string): string | null {
+  if (INTERACTION_BLOCKED_CARD_IDS.has(cardId)) {
+    return TRACKER_TINT_MESSAGE_DEC15_23;
+  }
+  const card = TRACKER_CARDS.find((item) => item.id === cardId);
+  if (!card) return null;
+  const anchor = trackerCardBlockAnchor(card);
+  if (anchor >= "2026-12-24" && anchor <= "2027-01-31") {
+    return TRACKER_TINT_MESSAGE_DEC24_JAN;
+  }
+  return null;
+}
+
+/** February and March 2027 months on the project calendar. */
+export function isCalendarMonthInteractionBlocked(year: number, monthIndex: number): boolean {
+  return year === 2027 && (monthIndex === 1 || monthIndex === 2);
+}
+
+export function calendarMonthInteractionBlockMessage(year: number, monthIndex: number): string | null {
+  if (!isCalendarMonthInteractionBlocked(year, monthIndex)) return null;
+  return CALENDAR_TINT_MESSAGE_FEB_MAR;
+}
 
 export function trackerCardIndex(date?: string): number {
   if (!date) return 0;
   const index = TRACKER_CARDS.findIndex((card) => card.opensFrom.includes(date));
   return index >= 0 ? index : 0;
+}
+
+function trackerCardOpensFrom(cardId: string): string {
+  return TRACKER_CARDS.find((card) => card.id === cardId)?.opensFrom[0] ?? "";
+}
+
+/** Header title for the tracker view, based on which phase the active card belongs to. */
+export function trackerHeadingForCard(cardId: string): string {
+  const iso = trackerCardOpensFrom(cardId);
+  if (iso >= "2026-12-15" && iso <= "2026-12-23") {
+    return "Project Tracker (Client Discussion)";
+  }
+  if (iso === "2026-12-24" || iso === "2026-12-25") {
+    return "Project Tracker (Technical Design)";
+  }
+  if (iso >= "2026-12-31" && iso <= "2027-01-08") {
+    return "Project Tracker (Implementation Phase 1)";
+  }
+  if (iso >= "2027-01-10" && iso <= "2027-01-28") {
+    return "Project Tracker (Implementation Phase 2)";
+  }
+  return "Project Tracker";
 }
 
 /** Date that opens the newest card with finished tasks, or that the client has approved or finished. */
@@ -250,7 +352,6 @@ export function latestFinishedOrApprovedDate(approvedIds: readonly string[]): st
   return date;
 }
 
-const SUBMISSION_COLORS = new Set(["#545454", "#0070C0"]);
 const CLIENT_CARD_COLOR = "#E31837";
 
 function cardSubmissionColor(card: TrackerCardSpec): string | undefined {
@@ -268,16 +369,33 @@ export function isClientActionCard(card: TrackerCardSpec): boolean {
   return cardSubmissionColor(card) === CLIENT_CARD_COLOR;
 }
 
-/** Each General and Technical card is an equal share of 100. Client-action cards are left out. */
+/** Equal weight per tracker card toward 100% (e.g. 22 cards → ~4.545% each). */
 export function submissionOverallPercent(approvedIds: readonly string[]): number {
   const approved = new Set(approvedIds);
-  const percents = TRACKER_CARDS.filter((card) => SUBMISSION_COLORS.has(cardSubmissionColor(card) ?? "")).map((card) => {
+  const cardCount = TRACKER_CARDS.length;
+  if (cardCount === 0) return 0;
+  const share = 100 / cardCount;
+
+  let total = 0;
+  for (const card of TRACKER_CARDS) {
     const tasks = card.taskDates.flatMap((date) => tasksOnDate(date));
-    return shownTrackerPercent(tasks, card.approved === true || approved.has(card.id));
-  });
-  if (percents.length === 0) return 0;
-  const total = percents.reduce((sum, value) => sum + value, 0);
-  return Math.round(total / percents.length);
+    const isApproved = card.approved === true || approved.has(card.id);
+    const complete = tasks.length > 0 && tasks.every((task) => task.status === "finished");
+    const client = isClientActionCard(card);
+
+    let weight: number;
+    if (client) {
+      weight = isApproved ? 1 : 0.2;
+    } else if (complete && isApproved) {
+      weight = 1;
+    } else if (complete) {
+      weight = 0.75;
+    } else {
+      weight = 0.5;
+    }
+    total += share * weight;
+  }
+  return Math.round(total);
 }
 
 /** Puts `focusIndex` in the middle of the clear cards when a neighbor exists on both sides. */

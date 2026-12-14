@@ -3,7 +3,7 @@ import path from "node:path";
 
 /** Public Google Drive files. Other resources still come from the project until they are added here. */
 const DRIVE_FILES: Record<string, { id: string; type: string }> = {
-  "pdf/d151.pdf": { id: "1oS7NN0vom5HNd2HYffGNIxYY6UEYifWx", type: "application/pdf" },
+  "pdf/d141.pdf": { id: "1_EgeDXLlgU-rOk1SYHxQsQylw1_VpysJ", type: "application/pdf" },
   "photo/d174.png": { id: "1A3ZByYcp8NbGxWw8ml0KwM6DYOqtfcIE", type: "image/png" },
 };
 
